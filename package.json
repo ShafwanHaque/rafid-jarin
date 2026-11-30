@@ -13,5 +13,10 @@
   },
   "dependencies": {
     "astro": "^7.4.13"
+  },
+  "private": true,
+  "packageManager": "pnpm@12.21.0",
+  "devDependencies": {
+    "@breezystack/lamejs": "^1.2.7"
   }
 }

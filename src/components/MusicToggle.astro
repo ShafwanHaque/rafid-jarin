@@ -1,0 +1,21 @@
+---
+// Original background music — see tools/compose-music.mjs.
+// Starts when the envelope is opened (browsers only allow sound after a tap).
+---
+
+<audio id="bgm" src="/music/background.mp3" preload="none" loop></audio>
+<button
+  class="music-toggle"
+  id="music-btn"
+  type="button"
+  aria-pressed="false"
+  aria-label="Background music / পটভূমি সংগীত"
+  title="Music"
+>
+  <svg class="music-note" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+    <circle cx="6.5" cy="18" r="2.5" fill="currentColor" />
+    <circle cx="16.5" cy="16" r="2.5" fill="currentColor" />
+  </svg>
+  <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</button>

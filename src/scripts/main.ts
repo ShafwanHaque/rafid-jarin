@@ -39,6 +39,82 @@ async function switchLang(lang: Lang) {
   requestAnimationFrame(() => root.classList.remove('lang-fading'));
 }
 
+/* ---------------- background music ---------------- */
+const MUSIC_VOLUME = 0.45;
+let startMusic: () => void = () => {};
+
+function initMusic() {
+  const audio = document.getElementById('bgm') as HTMLAudioElement | null;
+  const btn = document.getElementById('music-btn');
+  if (!audio || !btn) return;
+
+  let playing = false; // what the guest wants
+  let hiddenPause = false; // paused only because the tab went to the background
+  let fadeFrame = 0;
+
+  const setState = (on: boolean) => {
+    playing = on;
+    root.classList.toggle('music-on', on);
+    btn.setAttribute('aria-pressed', String(on));
+  };
+
+  // volume is read-only on iOS; there the fades are simply skipped
+  const fadeTo = (to: number, ms: number, done?: () => void) => {
+    cancelAnimationFrame(fadeFrame);
+    const from = audio.volume;
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / ms);
+      // clamp: float rounding can land a hair outside [0, 1], which throws
+      audio.volume = Math.min(1, Math.max(0, from + (to - from) * k));
+      if (k < 1) fadeFrame = requestAnimationFrame(step);
+      else done?.();
+    };
+    fadeFrame = requestAnimationFrame(step);
+  };
+
+  const play = () => {
+    setState(true);
+    if (audio.paused) audio.volume = 0;
+    audio
+      .play()
+      .then(() => fadeTo(MUSIC_VOLUME, 2500))
+      .catch(() => setState(false)); // blocked or failed: just show it as off
+  };
+
+  const pause = () => {
+    setState(false);
+    fadeTo(0, 600, () => audio.pause());
+  };
+
+  btn.addEventListener('click', () => {
+    if (playing) pause();
+    else play();
+    try {
+      localStorage.setItem('rj-music', playing ? 'on' : 'off');
+    } catch {}
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && playing && !audio.paused) {
+      hiddenPause = true;
+      audio.pause();
+    } else if (!document.hidden && hiddenPause) {
+      hiddenPause = false;
+      if (playing) audio.play().catch(() => setState(false));
+    }
+  });
+
+  // must run inside the envelope's click handler, so the browser allows sound
+  startMusic = () => {
+    let pref: string | null = null;
+    try {
+      pref = localStorage.getItem('rj-music');
+    } catch {}
+    if (pref !== 'off') play();
+  };
+}
+
 /* ---------------- envelope cover ---------------- */
 function initCover() {
   const cover = document.getElementById('cover');
@@ -52,6 +128,7 @@ function initCover() {
     if (opened) return;
     opened = true;
     if (lang) applyLang(lang);
+    startMusic(); // synchronous, still inside the tap
     cover.classList.add('is-opening'); // seal lifts, flap opens
     await wait(1000);
     cover.classList.add('is-letter'); // letter rises out of the envelope
@@ -224,6 +301,7 @@ export function initSite() {
   document.querySelectorAll<HTMLButtonElement>('[data-lang-set]').forEach((b) =>
     b.addEventListener('click', () => switchLang(b.dataset.langSet as Lang)),
   );
+  initMusic();
   initCover();
   initReveals();
   initCountdown();

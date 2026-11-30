@@ -459,7 +459,8 @@ html.lang-fading .lang-toggle button {
 .envelope {
   position: relative;
   display: block;
-  width: min(84vw, 400px);
+  /* also bounded by height, so the buttons below always stay on screen */
+  width: min(84vw, 400px, max(190px, calc((100svh - 300px) * 1.45)));
   aspect-ratio: 420 / 290;
   padding: 0;
   border: 0;
@@ -674,6 +675,84 @@ html[data-lang='bn'] .lang-pill {
 }
 .lang-toggle button[aria-pressed='true'] {
   color: #fdfaf2;
+}
+
+/* =========================================================
+   Music toggle
+   ========================================================= */
+.music-toggle {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  width: 2.45rem;
+  height: 2.45rem;
+  padding: 0;
+  border: 1px solid var(--gold-line);
+  border-radius: 50%;
+  background: rgba(250, 246, 238, 0.78);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition:
+    opacity 0.6s ease 0.4s,
+    transform 0.6s var(--ease-out) 0.4s,
+    background-color 0.3s ease;
+}
+.music-toggle:hover {
+  background: rgba(255, 252, 245, 0.95);
+}
+.music-toggle:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.js body:not(.is-open) .music-toggle {
+  opacity: 0;
+  transform: translateY(-12px);
+  pointer-events: none;
+}
+.music-note {
+  width: 17px;
+  height: 17px;
+  color: var(--ink-soft);
+}
+.music-on .music-note,
+html:not(.music-on) .music-bars {
+  display: none;
+}
+.music-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 14px;
+}
+.music-bars i {
+  width: 2.5px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ink-soft);
+  transition:
+    height 0.4s ease,
+    background-color 0.3s ease;
+}
+.music-on .music-bars i {
+  background: var(--green);
+  animation: music-bar 1.1s ease-in-out infinite alternate;
+}
+.music-on .music-bars i:nth-child(2) { animation-delay: -0.45s; animation-duration: 0.9s; }
+.music-on .music-bars i:nth-child(3) { animation-delay: -0.8s; animation-duration: 1.25s; }
+.music-on .music-bars i:nth-child(4) { animation-delay: -0.2s; animation-duration: 1s; }
+@keyframes music-bar {
+  from { height: 3px; }
+  to { height: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .music-on .music-bars i {
+    animation: none;
+    height: 10px;
+  }
 }
 
 /* =========================================================
@@ -1757,6 +1836,50 @@ html[data-lang='bn'] .cd-num {
   .cover-btn {
     min-width: 0;
     flex: 1 1 100%;
+  }
+}
+
+/* ---------------- short landscape screens (phones held sideways) ---------------- */
+@media (orientation: landscape) and (max-height: 540px) {
+  .cover-inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 17rem);
+    grid-template-areas:
+      'env eyebrow'
+      'env actions'
+      'env hint';
+    align-content: center;
+    align-items: center;
+    column-gap: clamp(1.5rem, 5vw, 3.5rem);
+    row-gap: 1rem;
+    padding: max(1rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-right))
+      max(1rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
+  }
+  .envelope {
+    grid-area: env;
+    width: min(48vw, 400px, calc((100svh - 2.5rem) * 1.45));
+  }
+  .cover-eyebrow {
+    grid-area: eyebrow;
+    align-self: end;
+  }
+  .cover-actions {
+    grid-area: actions;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+  }
+  .cover-btn {
+    min-width: 0;
+    padding-block: 0.75rem;
+  }
+  .cover-btn--bn {
+    padding-block: 0.6rem;
+  }
+  .cover-hint {
+    grid-area: hint;
+    align-self: start;
+    margin: 0;
   }
 }
 
