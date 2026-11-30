@@ -1,0 +1,87 @@
+---
+/**
+ * "With the blessings of our families" — a stack of printed photographs.
+ * Tap, swipe or use the arrows to send the top print to the back of the pile.
+ */
+import { Picture } from 'astro:assets';
+import Bi from './Bi.astro';
+import parents from '../assets/photos/groom-and-bride-with-parents.jpeg';
+import groomFam from '../assets/photos/groom-family.jpeg';
+import brideFam from '../assets/photos/bride-family.jpeg';
+
+const prints = [
+  {
+    img: parents,
+    cap: { en: 'With our parents', bn: 'বাবা-মায়ের সাথে' },
+    alt: 'Rafid and Jarin seated with both sets of parents in front of a floral stage',
+    tilt: -3.5,
+  },
+  {
+    img: groomFam,
+    cap: { en: "The groom's family", bn: 'বর পক্ষ' },
+    alt: "Rafid and Jarin with the groom's family",
+    tilt: 4.5,
+  },
+  {
+    img: brideFam,
+    cap: { en: "The bride's family", bn: 'কনে পক্ষ' },
+    alt: "Rafid and Jarin with the bride's family",
+    tilt: -2,
+  },
+];
+---
+
+<section class="section families" id="families">
+  <header class="section-head reveal">
+    <p class="eyebrow"><Bi t={{ en: 'With the blessings of', bn: 'যাঁদের দোয়ায়' }} /></p>
+    <h2 class="section-title"><Bi t={{ en: 'Our Families', bn: 'আমাদের পরিবার' }} /></h2>
+  </header>
+
+  <div
+    class="deck reveal"
+    data-deck
+    role="region"
+    aria-roledescription="carousel"
+    aria-label="Family photographs"
+    tabindex="0"
+  >
+    <ol class="deck-stack">
+      {
+        prints.map((p, i) => (
+          <li
+            class="print"
+            data-print
+            style={`--tilt:${p.tilt}deg;--i:${i}`}
+            aria-roledescription="slide"
+            aria-label={`${i + 1} of ${prints.length}`}
+          >
+            <Picture
+              src={p.img}
+              formats={['avif', 'webp']}
+              widths={[480, 720, 1000]}
+              sizes="min(86vw, 600px)"
+              alt={p.alt}
+              loading="lazy"
+              draggable="false"
+              class="print-img"
+            />
+            <p class="print-cap">
+              <Bi t={p.cap} />
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="deck-nav">
+      <button class="deck-btn" type="button" data-deck-prev aria-label="Previous photo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      </button>
+      <span class="deck-count" aria-live="polite"><span data-deck-n>1</span> / {prints.length}</span>
+      <button class="deck-btn" type="button" data-deck-next aria-label="Next photo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+      </button>
+    </div>
+    <p class="deck-hint"><Bi t={{ en: 'Swipe or tap to turn the photos', bn: 'ছবিগুলো দেখতে সোয়াইপ বা ট্যাপ করুন' }} /></p>
+  </div>
+</section>

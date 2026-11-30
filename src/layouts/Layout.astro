@@ -1,6 +1,9 @@
 ---
 import '../styles/global.css';
 import Defs from '../components/botanical/Defs.astro';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 interface Props {
   title: string;
@@ -8,7 +11,13 @@ interface Props {
 }
 const { title, description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL('/og-image.jpg', Astro.site);
+// WhatsApp & Facebook cache previews by URL for weeks; a content hash makes a new image show up at once
+const ogVersion = createHash('sha1')
+  .update(readFileSync(join(process.cwd(), 'public/og-image.jpg')))
+  .digest('hex')
+  .slice(0, 10);
+const ogImage = new URL(`/og-image.jpg?v=${ogVersion}`, Astro.site);
+const ogAlt = 'Rafid & Jarin beneath a glowing street lamp — wedding invitation, 24 · 12 · 2026, Abdullah Convention Hall, Chattogram';
 const fonts =
   'https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500&family=Tiro+Bangla:ital@0;1&family=Galada&family=Amiri:wght@400;700&display=swap';
 ---
@@ -29,16 +38,18 @@ const fonts =
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:secure_url" content={ogImage} />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Wedding invitation of Rafid & Jarin — 24 December 2026, Abdullah Convention Hall, Chattogram" />
+    <meta property="og:image:alt" content={ogAlt} />
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="bn_BD" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogAlt} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

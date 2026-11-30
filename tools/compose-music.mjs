@@ -1,6 +1,7 @@
 /**
  * Composes and renders the site's background music: an original, quiet
- * felt-piano + warm-pad piece in D major (~66 BPM). Synthesised from scratch,
+ * felt-piano + warm-pad piece in D major (~66 BPM), levelled to an even volume
+ * with soft fades at the loop point. Synthesised from scratch,
  * so there are no licensing concerns.
  *
  *   node tools/compose-music.mjs            → public/music/background.mp3
@@ -184,14 +185,74 @@ for (let i = 0; i < N; i++) {
   L[i] = lpL;
   R[i] = lpR;
 }
+/* level meter: loudness of each 3-second stretch of the piece, ignoring the ring-out at the end */
+const BLOCK = Math.round(0.1 * SR);
+const NB = Math.ceil(N / BLOCK);
+const blockPower = () => {
+  const p = new Float64Array(NB);
+  for (let i = 0; i < N; i++) p[(i / BLOCK) | 0] += (L[i] * L[i] + R[i] * R[i]) / (2 * BLOCK);
+  return p;
+};
+const spread = (label) => {
+  const p = blockPower();
+  const music = Math.floor((TOTAL - 8) / 0.1); // exclude the final ring-out
+  const db = [];
+  for (let b = 0; b + 30 <= music; b += 10) {
+    let s = 0;
+    for (let k = 0; k < 30; k++) s += p[b + k];
+    db.push(10 * Math.log10(s / 30 + 1e-12));
+  }
+  db.sort((x, y) => x - y);
+  const q = (f) => db[Math.floor(f * (db.length - 1))];
+  console.log(`${label}: quiet-to-loud spread ${(q(0.95) - q(0.05)).toFixed(1)} dB`);
+};
+spread('before levelling');
+
+/* 1. steady level — a slow, gentle leveller evens out quiet and busy passages.
+      The envelope is smoothed forwards and backwards (no lag), so the gain glides
+      rather than pumping. At most ±5 dB of correction. */
+{
+  const p = blockPower();
+  const smooth = Float64Array.from(p);
+  const k = 1 - Math.exp(-0.1 / 1.6); // ~1.6 s time constant
+  // simple one-pole forward then backward pass
+  for (let b = 1; b < NB; b++) smooth[b] = smooth[b - 1] + k * (p[b] - smooth[b - 1]);
+  for (let b = NB - 2; b >= 0; b--) smooth[b] = smooth[b + 1] + k * (smooth[b] - smooth[b + 1]);
+  const musicEnd = Math.floor((TOTAL - 8) / 0.1);
+  let mean = 0;
+  for (let b = 0; b < musicEnd; b++) mean += smooth[b] / musicEnd;
+  const g = new Float64Array(NB);
+  const lim = 10 ** (5 / 20);
+  for (let b = 0; b < NB; b++) {
+    const want = Math.sqrt(mean / Math.max(smooth[b], 1e-12)) ** 0.75; // 75% of the way to even
+    g[b] = b < musicEnd ? Math.min(lim, Math.max(1 / lim, want)) : g[musicEnd - 1]; // hold through the ring-out
+  }
+  for (let i = 0; i < N; i++) {
+    const x = i / BLOCK - 0.5;
+    const b = Math.max(0, Math.min(NB - 2, Math.floor(x)));
+    const t = Math.max(0, Math.min(1, x - b));
+    const gi = g[b] + (g[b + 1] - g[b]) * t;
+    L[i] *= gi;
+    R[i] *= gi;
+  }
+}
+spread('after levelling ');
+
+/* 2. loudness: ≈ -17 dBFS RMS (was -20) — present but still background */
 let sum = 0;
 for (let i = 0; i < N; i++) sum += L[i] * L[i] + R[i] * R[i];
 const rms = Math.sqrt(sum / (2 * N));
-const gain = 10 ** (-20 / 20) / rms; // ≈ -20 dBFS RMS — calm background level
+const gain = 10 ** (-17 / 20) / rms;
+
+/* 3. loop fades — a soft swell in and a slow fade out, so each time the track
+      loops it breathes out and back in instead of cutting. Raised-cosine curves. */
+const FADE_IN = 2.5 * SR;
+const FADE_OUT = 5 * SR;
+const ease = (x) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, x)));
 let peak = 0;
 for (let i = 0; i < N; i++) {
-  const fade = Math.min(1, i / (0.02 * SR), (N - i) / (4 * SR)); // no clicks, soft tail
-  L[i] = Math.tanh(L[i] * gain * fade * 1.1) / 1.1;
+  const fade = ease(i / FADE_IN) * ease((N - i) / FADE_OUT);
+  L[i] = Math.tanh(L[i] * gain * fade * 1.1) / 1.1; // soft clip guards the odd peak
   R[i] = Math.tanh(R[i] * gain * fade * 1.1) / 1.1;
   peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));
 }

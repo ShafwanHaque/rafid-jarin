@@ -1,0 +1,44 @@
+---
+/** Full-bleed night interlude: the couple under the city lights, leading into the event details. */
+import { Picture } from 'astro:assets';
+import Bi from './Bi.astro';
+import { wedding as w } from '../data/wedding';
+import night from '../assets/photos/groom-and-bride-2.jpeg';
+
+// soft bokeh lights drifting in the dark sky above the couple
+const bokeh = [
+  { x: 14, y: 18, s: 46, d: 0 },
+  { x: 78, y: 12, s: 30, d: 1.4 },
+  { x: 88, y: 34, s: 54, d: 2.6 },
+  { x: 24, y: 42, s: 24, d: 3.3 },
+  { x: 62, y: 8, s: 20, d: 0.8 },
+];
+---
+
+<section class="evening" id="evening" aria-labelledby="evening-title">
+  <div class="evening-media" aria-hidden="true">
+    <Picture
+      src={night}
+      formats={['avif', 'webp']}
+      widths={[640, 960, 1280, 1500]}
+      sizes="(orientation: portrait) 175vh, 115vw"
+      alt=""
+      loading="lazy"
+      class="evening-img"
+    />
+    <div class="evening-bokeh">
+      {bokeh.map((b) => <i style={`left:${b.x}%;top:${b.y}%;--s:${b.s}px;--d:${b.d}s`} />)}
+    </div>
+  </div>
+
+  <div class="evening-copy">
+    <p class="evening-eyebrow reveal">
+      <Bi t={{ en: `${w.event.weekday.en} · ${w.event.timeShort.en}`, bn: `${w.event.weekday.bn} · ${w.event.timeShort.bn}` }} />
+    </p>
+    <h2 class="evening-title reveal" id="evening-title" style="--delay:150ms">
+      <Bi t={{ en: 'An Evening to Remember', bn: 'একটি স্মরণীয় সন্ধ্যা' }} />
+    </h2>
+    <span class="evening-rule reveal" style="--delay:300ms" aria-hidden="true"></span>
+    <p class="evening-dots reveal" style="--delay:400ms"><Bi t={w.event.dots} /></p>
+  </div>
+</section>

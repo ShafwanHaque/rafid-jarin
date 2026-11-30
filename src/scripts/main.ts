@@ -28,6 +28,7 @@ function applyLang(lang: Lang) {
     b.setAttribute('aria-pressed', String(b.dataset.langSet === lang));
   });
   renderCountdown();
+  root.dispatchEvent(new Event('langchange'));
 }
 
 async function switchLang(lang: Lang) {
@@ -40,7 +41,7 @@ async function switchLang(lang: Lang) {
 }
 
 /* ---------------- background music ---------------- */
-const MUSIC_VOLUME = 0.45;
+const MUSIC_VOLUME = 0.7;
 let startMusic: () => void = () => {};
 
 function initMusic() {
@@ -51,6 +52,7 @@ function initMusic() {
   let playing = false; // what the guest wants
   let hiddenPause = false; // paused only because the tab went to the background
   let fadeFrame = 0;
+  let fadeGuard = 0;
 
   const setState = (on: boolean) => {
     playing = on;
@@ -58,18 +60,32 @@ function initMusic() {
     btn.setAttribute('aria-pressed', String(on));
   };
 
-  // volume is read-only on iOS; there the fades are simply skipped
+  // Smooth fade: eased in time (no sudden start or stop), and interpolated in a
+  // squared curve so the change in loudness sounds even rather than front-loaded.
+  // Volume is read-only on iOS; there the fades are simply skipped.
   const fadeTo = (to: number, ms: number, done?: () => void) => {
     cancelAnimationFrame(fadeFrame);
-    const from = audio.volume;
+    clearTimeout(fadeGuard);
+    const from = Math.sqrt(audio.volume);
+    const goal = Math.sqrt(to);
     const t0 = performance.now();
     const step = (now: number) => {
       const k = Math.min(1, (now - t0) / ms);
+      const e = k * k * (3 - 2 * k); // smoothstep
+      const v = from + (goal - from) * e;
       // clamp: float rounding can land a hair outside [0, 1], which throws
-      audio.volume = Math.min(1, Math.max(0, from + (to - from) * k));
+      audio.volume = Math.min(1, Math.max(0, v * v));
       if (k < 1) fadeFrame = requestAnimationFrame(step);
-      else done?.();
+      else finish();
     };
+    // safeguard: if animation frames stall, still land on the target and finish
+    const finish = () => {
+      cancelAnimationFrame(fadeFrame);
+      clearTimeout(fadeGuard);
+      audio.volume = Math.min(1, Math.max(0, to));
+      done?.();
+    };
+    fadeGuard = window.setTimeout(finish, ms + 250);
     fadeFrame = requestAnimationFrame(step);
   };
 
@@ -78,13 +94,13 @@ function initMusic() {
     if (audio.paused) audio.volume = 0;
     audio
       .play()
-      .then(() => fadeTo(MUSIC_VOLUME, 2500))
+      .then(() => fadeTo(MUSIC_VOLUME, 3000))
       .catch(() => setState(false)); // blocked or failed: just show it as off
   };
 
   const pause = () => {
     setState(false);
-    fadeTo(0, 600, () => audio.pause());
+    fadeTo(0, 900, () => audio.pause());
   };
 
   btn.addEventListener('click', () => {
@@ -96,12 +112,21 @@ function initMusic() {
   });
 
   document.addEventListener('visibilitychange', () => {
+    // leaving the tab: pause at once (browsers freeze animation frames in background
+    // tabs, so a fade can't run there); coming back: gentle fade back in
     if (document.hidden && playing && !audio.paused) {
       hiddenPause = true;
+      cancelAnimationFrame(fadeFrame);
+      clearTimeout(fadeGuard);
+      audio.volume = 0;
       audio.pause();
     } else if (!document.hidden && hiddenPause) {
       hiddenPause = false;
-      if (playing) audio.play().catch(() => setState(false));
+      if (playing)
+        audio
+          .play()
+          .then(() => fadeTo(MUSIC_VOLUME, 1800))
+          .catch(() => setState(false));
     }
   });
 
@@ -209,7 +234,25 @@ function initCountdown() {
     }
   };
   renderCountdown();
-  setInterval(renderCountdown, 1000);
+
+  // only tick while the countdown is on screen and the tab is visible
+  let timer = 0;
+  let onScreen = false;
+  const sync = () => {
+    const run = onScreen && !document.hidden;
+    if (run && !timer) {
+      renderCountdown();
+      timer = window.setInterval(renderCountdown, 1000);
+    } else if (!run && timer) {
+      clearInterval(timer);
+      timer = 0;
+    }
+  };
+  new IntersectionObserver((e) => {
+    onScreen = e.some((x) => x.isIntersecting);
+    sync();
+  }).observe(wrap);
+  document.addEventListener('visibilitychange', sync);
 }
 
 /* ---------------- calendar & share ---------------- */
@@ -296,6 +339,121 @@ function initTilt() {
   });
 }
 
+/* ---------------- family photo deck ---------------- */
+function initDeck() {
+  const deck = document.querySelector<HTMLElement>('[data-deck]');
+  if (!deck) return;
+  const prints = [...deck.querySelectorAll<HTMLElement>('[data-print]')];
+  const counter = deck.querySelector<HTMLElement>('[data-deck-n]');
+  const n = prints.length;
+  let order = prints.map((_, i) => i); // order[0] is the print on top
+  let busy = false;
+
+  const layout = () => {
+    order.forEach((idx, pos) => {
+      const el = prints[idx];
+      el.dataset.pos = String(pos);
+      el.style.setProperty('--pos', String(pos));
+      el.style.zIndex = String(n - pos);
+      el.setAttribute('aria-hidden', String(pos !== 0));
+    });
+    if (counter) {
+      const t = String(order[0] + 1);
+      counter.textContent = currentLang() === 'bn' ? toBn(t) : t;
+    }
+  };
+
+  const next = async (dir = 1) => {
+    if (busy) return;
+    busy = true;
+    deck.classList.add('is-live');
+    const top = prints[order[0]];
+    top.style.setProperty('--dir', String(dir));
+    top.classList.add('is-flying');
+    await wait(380);
+    order = [...order.slice(1), order[0]];
+    top.classList.remove('is-flying');
+    top.style.removeProperty('--dx');
+    top.style.removeProperty('--dr');
+    layout();
+    await wait(250);
+    busy = false;
+  };
+
+  const prev = async () => {
+    if (busy) return;
+    busy = true;
+    deck.classList.add('is-live');
+    const last = prints[order[n - 1]];
+    // jump it off-screen (no transition), bring it to the top, then glide in
+    last.style.transition = 'none';
+    last.style.setProperty('--dir', '-1');
+    last.classList.add('is-flying');
+    order = [order[n - 1], ...order.slice(0, n - 1)];
+    layout();
+    void last.offsetWidth;
+    last.style.transition = '';
+    last.classList.remove('is-flying');
+    await wait(450);
+    busy = false;
+  };
+
+  // drag / swipe / tap on the top print
+  let startX = 0;
+  let dx = 0;
+  let dragging: HTMLElement | null = null;
+  deck.addEventListener('pointerdown', (e) => {
+    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-print]');
+    if (!el || el.dataset.pos !== '0' || busy) return;
+    dragging = el;
+    startX = e.clientX;
+    dx = 0;
+    el.setPointerCapture(e.pointerId);
+    el.classList.add('is-dragging');
+  });
+  deck.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    dx = e.clientX - startX;
+    dragging.style.setProperty('--dx', `${dx}px`);
+    dragging.style.setProperty('--dr', `${(dx * 0.04).toFixed(2)}deg`);
+  });
+  // a cancelled pointer (e.g. the browser took over to scroll the page) just snaps back
+  const end = (e: PointerEvent) => {
+    if (!dragging) return;
+    const el = dragging;
+    dragging = null;
+    el.classList.remove('is-dragging');
+    const reset = () => (el.style.removeProperty('--dx'), el.style.removeProperty('--dr'));
+    if (e.type === 'pointercancel') reset();
+    else if (Math.abs(dx) > 60) next(dx > 0 ? 1 : -1);
+    else if (Math.abs(dx) < 6) next(1);
+    else reset();
+  };
+  deck.addEventListener('pointerup', end);
+  deck.addEventListener('pointercancel', end);
+
+  deck.querySelector('[data-deck-next]')?.addEventListener('click', () => next(1));
+  deck.querySelector('[data-deck-prev]')?.addEventListener('click', () => prev());
+  deck.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') next(1);
+    else if (e.key === 'ArrowLeft') prev();
+    else return;
+    e.preventDefault();
+  });
+
+  layout();
+  root.addEventListener('langchange', layout);
+}
+
+/* ---------------- pause decorations off-screen ---------------- */
+function initIdleSections() {
+  const io = new IntersectionObserver(
+    (entries) => entries.forEach((e) => e.target.classList.toggle('is-idle', !e.isIntersecting)),
+    { rootMargin: '200px 0px' },
+  );
+  document.querySelectorAll('.hero, .section, .evening').forEach((el) => io.observe(el));
+}
+
 export function initSite() {
   applyLang(currentLang());
   document.querySelectorAll<HTMLButtonElement>('[data-lang-set]').forEach((b) =>
@@ -308,4 +466,6 @@ export function initSite() {
   initActions();
   initMap();
   initTilt();
+  initDeck();
+  initIdleSections();
 }

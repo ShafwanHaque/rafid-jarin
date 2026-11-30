@@ -1,7 +1,9 @@
 ---
 import Bi from './Bi.astro';
 import Wreath from './botanical/Wreath.astro';
+import { Picture } from 'astro:assets';
 import { wedding as w } from '../data/wedding';
+import portrait from '../assets/photos/groom-and-bride.jpeg';
 
 const people = [
   { key: 'groom', p: w.groom, seed: 31 },
@@ -20,13 +22,29 @@ const people = [
       people.map(({ key, p, seed }, i) => (
         <>
           {i === 1 && (
-            <div class="rings reveal" style="--delay:250ms" aria-hidden="true">
-              <svg viewBox="0 0 120 80">
-                <circle class="ring" cx="46" cy="44" r="24" pathLength="1" />
-                <circle class="ring" cx="74" cy="44" r="24" pathLength="1" />
-                <path class="ring-gem" d="M46 14 l5 -6 l5 6 l-5 6Z" />
-              </svg>
-            </div>
+            <figure class="portrait reveal reveal--zoom" style="--delay:150ms">
+              <div class="portrait-frame">
+                <Picture
+                  src={portrait}
+                  formats={['avif', 'webp']}
+                  widths={[360, 540, 720]}
+                  sizes="(min-width: 820px) 300px, min(78vw, 340px)"
+                  alt="Rafid and Jarin standing beneath a glowing twin street lamp at night"
+                  loading="lazy"
+                  class="portrait-img"
+                />
+                {/* the two lamps in the photo breathe with a soft glow */}
+                <span class="lamp-glow" style="--x:30.5%;--y:13.6%" aria-hidden="true" />
+                <span class="lamp-glow" style="--x:49%;--y:14.2%;--d:1.6s" aria-hidden="true" />
+              </div>
+              <div class="rings" aria-hidden="true">
+                <svg viewBox="0 0 120 80">
+                  <circle class="ring" cx="46" cy="44" r="24" pathLength="1" />
+                  <circle class="ring" cx="74" cy="44" r="24" pathLength="1" />
+                  <path class="ring-gem" d="M46 14 l5 -6 l5 6 l-5 6Z" />
+                </svg>
+              </div>
+            </figure>
           )}
           <article class={`person person--${key} reveal`} style={`--delay:${i * 200}ms`} data-tilt>
             <div class="arch">
