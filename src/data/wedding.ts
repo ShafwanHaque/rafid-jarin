@@ -12,7 +12,7 @@ export const wedding = {
     full: { en: 'Rafid Md. Ahnaf', bn: 'রাফিদ মো. আহনাফ' },
     role: { en: 'The Groom', bn: 'বর' },
     // English reads "Third son of <parents>"; Bangla reads "<parents>-এর তৃতীয় পুত্র"
-    relation: { en: 'Third son of', bn: 'তৃতীয় পুত্র' },
+    relation: { en: 'Youngest son of', bn: 'কনিষ্ঠ পুত্র' },
     father: { en: 'Mr. Mohammad Tazul Islam', bn: 'জনাব মোহাম্মদ তাজুল ইসলাম' },
     mother: { en: 'Mrs. Shamim Ara Begum', bn: 'মিসেস শামীম আরা বেগম' },
   },
