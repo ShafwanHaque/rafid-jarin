@@ -1,0 +1,68 @@
+---
+import Corner from './botanical/Corner.astro';
+import { rng } from '../lib/botanical';
+
+// irregular wax-seal outline
+const r = rng(42);
+const pts = Array.from({ length: 28 }, (_, i) => {
+  const a = (i / 28) * Math.PI * 2;
+  const rad = 46 + (r() - 0.5) * 6 + (i % 4 === 0 ? 2.5 : 0);
+  return [Math.cos(a) * rad, Math.sin(a) * rad];
+});
+const mid = (a: number[], b: number[]) => `${((a[0] + b[0]) / 2).toFixed(1)} ${((a[1] + b[1]) / 2).toFixed(1)}`;
+const seal =
+  `M${mid(pts[pts.length - 1], pts[0])} ` +
+  pts.map((p, i) => `Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${mid(p, pts[(i + 1) % pts.length])}`).join(' ') +
+  'Z';
+---
+
+<div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
+  <Corner pos="tl" variant="leaves" seed={7} />
+  <Corner pos="br" variant="leaves" seed={9} />
+
+  <div class="cover-inner">
+    <p class="cover-eyebrow" id="cover-title">
+      <span lang="en">A special invitation awaits you</span>
+      <span lang="bn" class="bn-font">আপনার জন্য একটি বিশেষ আমন্ত্রণপত্র</span>
+    </p>
+
+    <button class="envelope" id="envelope" type="button" aria-label="Open the invitation">
+      <span class="env-back"></span>
+      <span class="env-letter">
+        <span class="env-letter-names">Rafid <i>&amp;</i> Jarin</span>
+        <span class="env-letter-line"></span>
+        <span class="env-letter-date">24 · 12 · 2026</span>
+      </span>
+      <svg class="env-front" viewBox="0 0 420 290" preserveAspectRatio="none" aria-hidden="true">
+        <polygon points="0,0 0,290 212,160" fill="#efe5d4" />
+        <polygon points="420,0 420,290 208,160" fill="#ece1cf" />
+        <polygon points="0,290 420,290 210,148" fill="#f3eadb" />
+        <path d="M0 290 L210 148 L420 290" fill="none" stroke="#d9cbb2" stroke-width="1" />
+        <path d="M0 0 L212 160 M420 0 L208 160" fill="none" stroke="#e1d4bd" stroke-width="0.8" />
+      </svg>
+      <svg class="env-flap" viewBox="0 0 420 180" preserveAspectRatio="none" aria-hidden="true">
+        <polygon points="0,0 420,0 210,176" fill="#e8dcc6" />
+        <path d="M0 0 L210 176 L420 0" fill="none" stroke="#d4c4a7" stroke-width="1.2" />
+      </svg>
+      <span class="env-seal">
+        <svg viewBox="-55 -55 110 110" aria-hidden="true">
+          <path d={seal} fill="url(#wax)" />
+          <circle r="35" fill="none" stroke="#8b6528" stroke-opacity="0.55" stroke-width="1.6" />
+          <circle r="31" fill="none" stroke="#f1dca8" stroke-opacity="0.35" stroke-width="0.8" />
+          <text class="seal-text seal-shadow" x="1" y="11" text-anchor="middle">R<tspan dx="1" dy="-3" font-size="16">&amp;</tspan><tspan dx="1" dy="3">J</tspan></text>
+          <text class="seal-text" x="0" y="10" text-anchor="middle">R<tspan dx="1" dy="-3" font-size="16">&amp;</tspan><tspan dx="1" dy="3">J</tspan></text>
+        </svg>
+      </span>
+    </button>
+
+    <div class="cover-actions">
+      <button class="cover-btn" type="button" data-open="en">
+        <span>Open Invitation</span>
+      </button>
+      <button class="cover-btn cover-btn--bn" type="button" data-open="bn" lang="bn">
+        <span>আমন্ত্রণপত্র খুলুন</span>
+      </button>
+    </div>
+    <p class="cover-hint"><span>Tap the seal or choose a language</span></p>
+  </div>
+</div>

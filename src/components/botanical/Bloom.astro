@@ -1,0 +1,32 @@
+---
+import { bloom } from '../../lib/botanical';
+
+interface Props {
+  seed: number;
+  petals?: number;
+  class?: string;
+  style?: string;
+}
+const { seed, petals = 7, class: cls = '', style } = Astro.props;
+const { layers, stamens } = bloom(seed, petals);
+---
+
+<svg class={`bloom ${cls}`} style={style} viewBox="-110 -110 220 220" aria-hidden="true" focusable="false">
+  <circle class="bloom-shadow" cx="6" cy="10" r="104" fill="url(#bloom-shadow)" />
+  {
+    layers.map((layer) => (
+      <g class="petal-layer" style={`--l:${layer.i}`}>
+        {layer.petals.map((p) => (
+          <g transform={`rotate(${p.a})`}>
+            <path class="petal" d={p.d} fill={layer.fill} />
+            <path class="vein" d={p.vein} />
+          </g>
+        ))}
+      </g>
+    ))
+  }
+  <g class="petal-layer heart" style="--l:5">
+    <circle r="9" fill="url(#bloom-heart)" opacity="0.55" />
+    {stamens.map((s) => <circle cx={s.x} cy={s.y} r={s.r} fill="#c39a3e" />)}
+  </g>
+</svg>

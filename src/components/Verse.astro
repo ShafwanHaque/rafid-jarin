@@ -1,0 +1,20 @@
+---
+import Bi from './Bi.astro';
+import Ornament from './botanical/Ornament.astro';
+---
+
+<section class="section verse" id="verse">
+  <Ornament seed={21} />
+  <p class="verse-ar reveal" lang="ar">وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً</p>
+  <blockquote class="verse-text reveal" style="--delay:150ms">
+    <Bi
+      t={{
+        en: '“And among His signs is that He created for you spouses from among yourselves, so that you may find tranquillity in them; and He placed between you affection and mercy.”',
+        bn: '“আর তাঁর নিদর্শনাবলির মধ্যে রয়েছে যে, তিনি তোমাদের জন্য তোমাদের মধ্য থেকেই জীবনসঙ্গী সৃষ্টি করেছেন, যাতে তোমরা তাদের কাছে প্রশান্তি পাও; এবং তিনি তোমাদের মাঝে সৃষ্টি করেছেন ভালোবাসা ও দয়া।”',
+      }}
+    />
+  </blockquote>
+  <p class="verse-ref reveal" style="--delay:300ms">
+    <Bi t={{ en: 'Surah Ar-Rum · 30:21', bn: 'সূরা আর-রুম · ৩০:২১' }} />
+  </p>
+</section>

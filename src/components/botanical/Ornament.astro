@@ -1,0 +1,20 @@
+---
+/** Small horizontal floral divider: a bloom flanked by two sprigs. */
+import Sprig from './Sprig.astro';
+import Bloom from './Bloom.astro';
+interface Props {
+  seed?: number;
+  class?: string;
+}
+const { seed = 5, class: cls = '' } = Astro.props;
+---
+
+<div class={`ornament reveal ${cls}`} aria-hidden="true">
+  <span class="ornament-line"></span>
+  <div class="ornament-art">
+    <div class="o-sprig o-left"><Sprig seed={seed} bend={10} leaves={8} leafLen={64} leafRatio={0.24} /></div>
+    <div class="o-sprig o-right"><Sprig seed={seed + 1} bend={-10} leaves={8} leafLen={64} leafRatio={0.24} /></div>
+    <div class="o-bloom"><Bloom seed={seed * 3} petals={6} /></div>
+  </div>
+  <span class="ornament-line"></span>
+</div>

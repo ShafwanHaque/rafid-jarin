@@ -1,0 +1,52 @@
+---
+import Bi from './Bi.astro';
+import Corner from './botanical/Corner.astro';
+import Ornament from './botanical/Ornament.astro';
+import { wedding as w } from '../data/wedding';
+---
+
+<section class="section closing" id="closing">
+  <Corner pos="bl" variant="bloom" seed={13} class="reveal-grow" />
+  <Corner pos="br" variant="leaves" seed={14} class="reveal-grow" />
+
+  <Ornament seed={81} />
+
+  <p class="dua-ar reveal" lang="ar">بَارَكَ ٱللَّٰهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ</p>
+  <p class="dua-text reveal" style="--delay:150ms">
+    <Bi
+      t={{
+        en: 'May Allah bless you both, shower His blessings upon you, and unite you in goodness.',
+        bn: 'আল্লাহ আপনাদের উভয়কে বরকত দান করুন, আপনাদের উপর বরকত বর্ষণ করুন এবং কল্যাণের সাথে আপনাদের একত্রে রাখুন।',
+      }}
+    />
+  </p>
+
+  <p class="closing-lead reveal" style="--delay:250ms">
+    <Bi
+      t={{
+        en: 'Your presence and prayers would make our joy complete.',
+        bn: 'আপনার উপস্থিতি ও দোয়া আমাদের আনন্দকে পরিপূর্ণ করবে।',
+      }}
+    />
+  </p>
+
+  <div class="closing-sign reveal" style="--delay:350ms">
+    <p class="closing-with"><Bi t={{ en: 'With love &amp; duas,', bn: 'শুভেচ্ছান্তে,' }} /></p>
+    <p class="closing-from"><Bi t={{ en: 'The families of the bride &amp; groom', bn: 'বর ও কনের পরিবারবর্গ' }} /></p>
+  </div>
+
+  <div class="closing-mono reveal reveal--zoom" style="--delay:450ms">
+    <span class="closing-names"><Bi t={{ en: `${w.groom.short.en} <i>&amp;</i> ${w.bride.short.en}`, bn: `${w.groom.short.bn} <i>ও</i> ${w.bride.short.bn}` }} /></span>
+    <span class="closing-date"><Bi t={w.event.dots} /></span>
+  </div>
+
+  <button class="btn btn--ghost share-btn reveal" style="--delay:550ms" type="button" id="share-btn">
+    <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="18.5" r="2.5" /><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1" /></svg>
+    <span class="share-label"><Bi t={{ en: 'Share this invitation', bn: 'আমন্ত্রণপত্রটি শেয়ার করুন' }} /></span>
+    <span class="share-done" hidden><Bi t={{ en: 'Link copied!', bn: 'লিংক কপি হয়েছে!' }} /></span>
+  </button>
+
+  <footer class="footer">
+    <Bi t={{ en: 'Made with love for Rafid &amp; Jarin', bn: 'রাফিদ ও জারিনের জন্য ভালোবাসায় তৈরি' }} />
+  </footer>
+</section>

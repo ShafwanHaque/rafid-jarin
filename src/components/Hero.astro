@@ -1,0 +1,68 @@
+---
+import Corner from './botanical/Corner.astro';
+import Bi from './Bi.astro';
+import { wedding as w } from '../data/wedding';
+
+// twinkling gold dust
+const dust = Array.from({ length: 18 }, (_, i) => ({
+  x: (i * 53) % 100,
+  y: (i * 37 + 11) % 100,
+  s: 2 + (i % 3),
+  d: (i * 0.73) % 5,
+}));
+---
+
+<section class="hero" id="top">
+  <Corner pos="tl" variant="leaves" seed={1} />
+  <Corner pos="tr" variant="bloom" seed={2} />
+  <Corner pos="bl" variant="bloom" seed={3} />
+  <Corner pos="br" variant="leaves" seed={4} />
+
+  <div class="dust" aria-hidden="true">
+    {dust.map((d) => <i style={`left:${d.x}%;top:${d.y}%;--s:${d.s}px;--d:${d.d}s`} />)}
+  </div>
+
+  <div class="hero-card">
+    <p class="bismillah h-write h-rtl" style="--at:0.4s" lang="ar" aria-label="Bismillahir Rahmanir Rahim">
+      بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+    </p>
+
+    <p class="invited h-anim" style="--at:1.1s">
+      <Bi t={{ en: 'You Are Invited To<br/>The Wedding Of', bn: 'পরম করুণাময় আল্লাহর অশেষ রহমতে<br/><span class="bn-title">শুভ বিবাহ</span>' }} />
+    </p>
+
+    <h1 class="names">
+      <span class="name name--groom h-write" style="--at:1.7s"><Bi t={w.groom.short} /></span>
+      <span class="amp h-anim" style="--at:2.5s" aria-label="and"><Bi t={{ en: '&amp;', bn: 'ও' }} /></span>
+      <span class="name name--bride h-write" style="--at:2.8s"><Bi t={w.bride.short} /></span>
+    </h1>
+
+    <div class="date-block" aria-label="Thursday, 24 December 2026 at 8 PM">
+      <p class="date-month h-anim" style="--at:3.4s"><Bi t={w.event.month} /></p>
+      <div class="date-row">
+        <span class="date-side h-anim" style="--at:3.7s"><Bi t={w.event.weekday} /></span>
+        <span class="date-day">
+          <span class="date-bar h-bar" style="--at:3.5s"></span>
+          <span class="date-num h-anim" style="--at:3.6s"><Bi t={w.event.day} /></span>
+          <span class="date-bar h-bar" style="--at:3.5s"></span>
+        </span>
+        <span class="date-side h-anim" style="--at:3.7s"><Bi t={w.event.time} /></span>
+      </div>
+      <p class="date-year h-anim" style="--at:3.9s"><Bi t={w.event.year} /></p>
+    </div>
+
+    <p class="hero-venue h-anim" style="--at:4.2s">
+      <Bi t={w.venue.name} /><br />
+      <Bi t={w.venue.address} />
+    </p>
+
+    <p class="hero-sign h-write" style="--at:4.6s">
+      <Bi t={{ en: 'Your presence &amp; prayers are requested', bn: 'আপনার উপস্থিতি ও দোয়া একান্ত কাম্য' }} />
+    </p>
+  </div>
+
+  <a class="scroll-cue h-anim" style="--at:5.2s" href="#verse" aria-label="Scroll down">
+    <span><Bi t={{ en: 'Scroll', bn: 'নিচে দেখুন' }} /></span>
+    <i></i>
+  </a>
+</section>

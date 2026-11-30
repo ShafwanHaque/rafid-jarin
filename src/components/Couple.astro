@@ -1,0 +1,66 @@
+---
+import Bi from './Bi.astro';
+import Wreath from './botanical/Wreath.astro';
+import { wedding as w } from '../data/wedding';
+
+const people = [
+  { key: 'groom', p: w.groom, seed: 31 },
+  { key: 'bride', p: w.bride, seed: 37 },
+] as const;
+---
+
+<section class="section couple" id="couple">
+  <header class="section-head reveal">
+    <p class="eyebrow"><Bi t={{ en: 'Two hearts, one journey', bn: 'দুটি হৃদয়, একটি পথচলা' }} /></p>
+    <h2 class="section-title"><Bi t={{ en: 'The Couple', bn: 'বর ও কনে' }} /></h2>
+  </header>
+
+  <div class="couple-grid">
+    {
+      people.map(({ key, p, seed }, i) => (
+        <>
+          {i === 1 && (
+            <div class="rings reveal" style="--delay:250ms" aria-hidden="true">
+              <svg viewBox="0 0 120 80">
+                <circle class="ring" cx="46" cy="44" r="24" pathLength="1" />
+                <circle class="ring" cx="74" cy="44" r="24" pathLength="1" />
+                <path class="ring-gem" d="M46 14 l5 -6 l5 6 l-5 6Z" />
+              </svg>
+            </div>
+          )}
+          <article class={`person person--${key} reveal`} style={`--delay:${i * 200}ms`} data-tilt>
+            <div class="arch">
+              <p class="person-role">
+                <Bi t={p.role} />
+              </p>
+              <div class="monogram">
+                <Wreath seed={seed} />
+                <span class="monogram-letter">
+                  <Bi t={p.initial} />
+                </span>
+              </div>
+              <h3 class="person-name">
+                <Bi t={p.full} />
+              </h3>
+              <span class="person-rule" aria-hidden="true" />
+              <p class="person-parents">
+                <span class="en" lang="en">
+                  <span class="person-rel">{p.relation.en}</span>
+                  <br />
+                  {p.father.en}
+                  <br />&amp; {p.mother.en}
+                </span>
+                <span class="bn" lang="bn">
+                  {p.father.bn}
+                  <br />ও {p.mother.bn}-এর
+                  <br />
+                  <span class="person-rel">{p.relation.bn}</span>
+                </span>
+              </p>
+            </div>
+          </article>
+        </>
+      ))
+    }
+  </div>
+</section>

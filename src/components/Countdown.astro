@@ -1,0 +1,36 @@
+---
+import Bi from './Bi.astro';
+import { wedding as w } from '../data/wedding';
+
+const units = [
+  { k: 'd', t: { en: 'Days', bn: 'দিন' } },
+  { k: 'h', t: { en: 'Hours', bn: 'ঘণ্টা' } },
+  { k: 'm', t: { en: 'Minutes', bn: 'মিনিট' } },
+  { k: 's', t: { en: 'Seconds', bn: 'সেকেন্ড' } },
+];
+---
+
+<section class="section countdown" id="countdown">
+  <header class="section-head reveal">
+    <p class="eyebrow"><Bi t={{ en: 'The countdown has begun', bn: 'ক্ষণগণনা শুরু' }} /></p>
+    <h2 class="section-title"><Bi t={{ en: 'Until We Say “Qabul”', bn: 'শুভক্ষণের অপেক্ষায়' }} /></h2>
+  </header>
+
+  <div class="cd" data-target={w.event.iso}>
+    {
+      units.map((u, i) => (
+        <div class="cd-unit reveal" style={`--delay:${i * 120}ms`}>
+          <svg class="cd-ring" viewBox="0 0 100 100" aria-hidden="true">
+            <circle class="cd-track" cx="50" cy="50" r="46" />
+            <circle class="cd-progress" cx="50" cy="50" r="46" pathLength="1" data-ring={u.k} />
+          </svg>
+          <span class="cd-num" data-unit={u.k}>00</span>
+          <span class="cd-label"><Bi t={u.t} /></span>
+        </div>
+      ))
+    }
+  </div>
+  <p class="cd-done" hidden>
+    <Bi t={{ en: 'Alhamdulillah — the blessed day is here!', bn: 'আলহামদুলিল্লাহ — শুভদিনটি এসে গেছে!' }} />
+  </p>
+</section>

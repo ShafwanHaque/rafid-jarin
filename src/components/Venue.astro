@@ -1,0 +1,31 @@
+---
+import Bi from './Bi.astro';
+import { wedding as w, mapsUrl, mapsEmbed } from '../data/wedding';
+---
+
+<section class="section venue" id="venue">
+  <header class="section-head reveal">
+    <p class="eyebrow"><Bi t={{ en: 'Join us at', bn: 'আমাদের সাথে যোগ দিন' }} /></p>
+    <h2 class="section-title"><Bi t={{ en: 'The Venue', bn: 'অনুষ্ঠানস্থল' }} /></h2>
+  </header>
+
+  <div class="venue-frame reveal reveal--zoom">
+    <div class="venue-map">
+      <iframe
+        title="Map: Abdullah Convention Hall, Chattogram"
+        data-src={mapsEmbed}
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <div class="venue-map-veil" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <div class="venue-info reveal" style="--delay:200ms">
+    <h3 class="venue-name"><Bi t={w.venue.name} /></h3>
+    <p class="venue-address"><Bi t={w.venue.address} /></p>
+    <a class="btn btn--solid" href={mapsUrl} target="_blank" rel="noopener">
+      <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11Z" /><circle cx="12" cy="10" r="2.4" /></svg>
+      <Bi t={{ en: 'Get Directions', bn: 'পথনির্দেশ দেখুন' }} />
+    </a>
+  </div>
+</section>

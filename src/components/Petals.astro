@@ -1,0 +1,32 @@
+---
+import { rng } from '../lib/botanical';
+const r = rng(2026);
+const petals = Array.from({ length: 16 }, (_, i) => ({
+  x: Math.round(r() * 100),
+  size: Math.round(10 + r() * 14),
+  dur: (13 + r() * 12).toFixed(1),
+  delay: (-r() * 24).toFixed(1),
+  sway: (3 + r() * 3).toFixed(1),
+  kind: i % 5 === 0 ? 'leaf' : 'petal',
+}));
+---
+
+<div class="petals" aria-hidden="true">
+  {
+    petals.map((p) => (
+      <span class="petal-fall" style={`left:${p.x}%;--size:${p.size}px;--dur:${p.dur}s;--delay:${p.delay}s;--sway:${p.sway}s`}>
+        <span class="petal-sway">
+          {p.kind === 'petal' ? (
+            <svg viewBox="-12 -26 24 28">
+              <path d="M0 0 C11 -3 12 -19 4 -24 Q0 -26 -4 -24 C-12 -19 -11 -3 0 0Z" fill="url(#petal-mid)" stroke="#d8ccb6" stroke-width="0.6" />
+            </svg>
+          ) : (
+            <svg viewBox="-8 -30 16 32">
+              <path d="M0 0 C6 -6 6 -20 0 -28 C-6 -20 -6 -6 0 0Z" fill="url(#leaf-sage)" />
+            </svg>
+          )}
+        </span>
+      </span>
+    ))
+  }
+</div>

@@ -1,0 +1,10 @@
+---
+/** Renders a bilingual string; CSS shows whichever matches <html data-lang>. */
+interface Props {
+  t: { en: string; bn: string };
+  class?: string;
+}
+const { t, class: cls = '' } = Astro.props;
+---
+
+<span class={`en ${cls}`} lang="en" set:html={t.en} /><span class={`bn ${cls}`} lang="bn" set:html={t.bn} />

@@ -1,0 +1,66 @@
+---
+/**
+ * A corner arrangement drawn for the top-left corner and mirrored for the others.
+ *  variant="leaves" — fanned willow / eucalyptus sprigs
+ *  variant="bloom"  — white blooms nestled in greenery
+ */
+import Sprig from './Sprig.astro';
+import Bloom from './Bloom.astro';
+
+interface Props {
+  pos: 'tl' | 'tr' | 'bl' | 'br';
+  variant?: 'leaves' | 'bloom';
+  seed?: number;
+  class?: string;
+}
+const { pos, variant = 'leaves', seed = 1, class: cls = '' } = Astro.props;
+
+type S = { x: number; y: number; h: number; rot: number; d: number; opts: Record<string, unknown> };
+
+const leafy: S[] = [
+  { x: 4, y: 2, h: 100, rot: 138, d: 0, opts: { bend: 26, leaves: 13, leafLen: 84, leafRatio: 0.19, spread: 38 } },
+  { x: 0, y: 12, h: 82, rot: 166, d: 200, opts: { bend: -22, leaves: 11, leafLen: 80, leafRatio: 0.21 } },
+  { x: 12, y: 0, h: 80, rot: 110, d: 350, opts: { bend: 20, leaves: 11, leafLen: 78, leafRatio: 0.2, tones: ['mid', 'sage', 'deep'] } },
+  { x: 6, y: 6, h: 56, rot: 124, d: 600, opts: { bend: -10, leaves: 9, leafLen: 50, leafRatio: 0.18, buds: true, tones: ['sage', 'pale'] } },
+  { x: 2, y: 4, h: 50, rot: 152, d: 500, opts: { bend: 12, leaves: 8, leafLen: 60, leafRatio: 0.42, spread: 50, tones: ['sage', 'pale', 'mid'] } },
+];
+
+const flowery: S[] = [
+  { x: 6, y: 4, h: 92, rot: 148, d: 0, opts: { bend: 22, leaves: 12, leafLen: 80, leafRatio: 0.2 } },
+  { x: 14, y: 2, h: 74, rot: 104, d: 250, opts: { bend: -18, leaves: 10, leafLen: 74, leafRatio: 0.22, tones: ['mid', 'deep', 'sage'] } },
+  { x: 2, y: 18, h: 62, rot: 176, d: 400, opts: { bend: 16, leaves: 9, leafLen: 70, leafRatio: 0.2 } },
+  { x: 8, y: 8, h: 66, rot: 128, d: 650, opts: { bend: 12, leaves: 9, leafLen: 46, leafRatio: 0.18, buds: true, tones: ['sage', 'pale'] } },
+  { x: 30, y: 2, h: 44, rot: 92, d: 700, opts: { bend: 8, leaves: 7, leafLen: 54, leafRatio: 0.4, spread: 52, tones: ['pale', 'sage'] } },
+];
+
+const blooms =
+  variant === 'bloom'
+    ? [
+        { x: 25, y: 19, s: 54, d: 500, seed: seed * 11, n: 7 },
+        { x: 55, y: 7, s: 36, d: 800, seed: seed * 17, n: 6 },
+        { x: 9, y: 49, s: 30, d: 1000, seed: seed * 23, n: 6 },
+      ]
+    : [];
+
+const sprigs = variant === 'bloom' ? flowery : leafy;
+---
+
+<div class={`corner corner--${pos} corner--${variant} ${cls}`} aria-hidden="true">
+  {
+    sprigs.map((s, i) => (
+      <div
+        class="c-sprig"
+        style={`left:${s.x}%;top:${s.y}%;height:${s.h}%;--rot:${s.rot}deg;--d:${s.d}ms;--sway:${5 + i * 1.3}s`}
+      >
+        <Sprig seed={seed * 100 + i * 7} {...s.opts} />
+      </div>
+    ))
+  }
+  {
+    blooms.map((b, i) => (
+      <div class="c-bloom" style={`left:${b.x}%;top:${b.y}%;width:${b.s}%;--d:${b.d}ms;--bob:${7 + i * 1.7}s`}>
+        <Bloom seed={b.seed} petals={b.n} />
+      </div>
+    ))
+  }
+</div>

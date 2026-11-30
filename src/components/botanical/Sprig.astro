@@ -1,0 +1,32 @@
+---
+import { sprig, type SprigOptions } from '../../lib/botanical';
+
+interface Props extends SprigOptions {
+  class?: string;
+  style?: string;
+}
+const { class: cls = '', style, ...opts } = Astro.props;
+const { stem, leaves } = sprig(opts);
+---
+
+<svg class={`sprig ${cls}`} style={style} viewBox="0 0 200 400" aria-hidden="true" focusable="false">
+  <path class="stem" d={stem} pathLength="1" />
+  {
+    leaves.map((l) => (
+      <g transform={`translate(${l.x} ${l.y}) rotate(${l.a})`}>
+        {l.bud ? (
+          <g class="leaf bud" style={`--i:${l.i}`}>
+            <path class="bud-stem" d="M0 0 Q2 -9 0 -17" />
+            <ellipse cx="0" cy="-23" rx="5.2" ry="7.6" fill="url(#petal-mid)" stroke="#d2c4aa" stroke-width="0.7" />
+            <path d="M-4.6 -18 Q-2 -24 0 -16 Q2 -24 4.6 -18 Q2 -14 0 -15 Q-2 -14 -4.6 -18Z" fill="url(#leaf-mid)" />
+          </g>
+        ) : (
+          <g class="leaf" style={`--i:${l.i}`}>
+            <path d={l.d} fill={`url(#leaf-${l.tone})`} />
+            <path class="rib" d={l.rib} />
+          </g>
+        )}
+      </g>
+    ))
+  }
+</svg>

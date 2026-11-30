@@ -1,0 +1,28 @@
+---
+import { wreath } from '../../lib/botanical';
+interface Props {
+  seed?: number;
+  class?: string;
+}
+const { seed = 3, class: cls = '' } = Astro.props;
+const leaves = wreath(seed);
+---
+
+<svg class={`wreath ${cls}`} viewBox="-120 -120 240 240" aria-hidden="true" focusable="false">
+  <circle class="wreath-ring" r="82" pathLength="1" />
+  {
+    leaves.map((l) => (
+      <g transform={`translate(${l.x} ${l.y}) rotate(${l.a})`}>
+        <g class="leaf" style={`--i:${l.i}`}>
+          <path d={l.d} fill={`url(#leaf-${l.tone})`} />
+          <path class="rib" d={l.rib} />
+        </g>
+      </g>
+    ))
+  }
+  <g class="wreath-knot">
+    <circle cx="-5" cy="84" r="5.5" fill="url(#petal-mid)" stroke="#d2c4aa" stroke-width="0.6" />
+    <circle cx="6" cy="86" r="4.2" fill="url(#petal-mid)" stroke="#d2c4aa" stroke-width="0.6" />
+    <circle cx="0" cy="80" r="1.6" fill="#c39a3e" />
+  </g>
+</svg>

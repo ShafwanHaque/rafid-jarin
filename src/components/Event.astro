@@ -1,0 +1,57 @@
+---
+import Bi from './Bi.astro';
+import Sprig from './botanical/Sprig.astro';
+import Bloom from './botanical/Bloom.astro';
+import { wedding as w, googleCalUrl } from '../data/wedding';
+---
+
+<section class="section event" id="event">
+  <header class="section-head reveal">
+    <p class="eyebrow"><Bi t={{ en: 'Save the date', bn: 'তারিখটি মনে রাখুন' }} /></p>
+    <h2 class="section-title"><Bi t={{ en: 'Wedding Ceremony', bn: 'বিবাহ অনুষ্ঠান' }} /></h2>
+  </header>
+
+  <div class="event-card reveal reveal--zoom">
+    <div class="event-deco event-deco--l" aria-hidden="true">
+      <Sprig seed={61} bend={14} leaves={10} leafLen={70} leafRatio={0.2} />
+    </div>
+    <div class="event-deco event-deco--r" aria-hidden="true">
+      <Sprig seed={67} bend={-14} leaves={10} leafLen={70} leafRatio={0.2} />
+    </div>
+    <div class="event-bloom" aria-hidden="true"><Bloom seed={71} petals={7} /></div>
+
+    <ul class="event-list">
+      <li class="reveal" style="--delay:150ms">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 9.5h17M8 3v4M16 3v4" /></svg>
+        <div>
+          <p class="event-label"><Bi t={{ en: 'Date', bn: 'তারিখ' }} /></p>
+          <p class="event-value"><Bi t={w.event.fullDate} /></p>
+        </div>
+      </li>
+      <li class="reveal" style="--delay:300ms">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
+        <div>
+          <p class="event-label"><Bi t={{ en: 'Time', bn: 'সময়' }} /></p>
+          <p class="event-value"><Bi t={w.event.timeShort} /></p>
+        </div>
+      </li>
+      <li class="reveal" style="--delay:450ms">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11Z" /><circle cx="12" cy="10" r="2.4" /></svg>
+        <div>
+          <p class="event-label"><Bi t={{ en: 'Venue', bn: 'স্থান' }} /></p>
+          <p class="event-value"><Bi t={w.venue.name} /></p>
+          <p class="event-sub"><Bi t={w.venue.address} /></p>
+        </div>
+      </li>
+    </ul>
+
+    <div class="event-actions reveal" style="--delay:600ms">
+      <a class="btn btn--solid" href={googleCalUrl} target="_blank" rel="noopener">
+        <Bi t={{ en: 'Add to Google Calendar', bn: 'গুগল ক্যালেন্ডারে যোগ করুন' }} />
+      </a>
+      <button class="btn btn--ghost" type="button" id="ics-btn">
+        <Bi t={{ en: 'Apple / Outlook (.ics)', bn: 'অ্যাপল / আউটলুক (.ics)' }} />
+      </button>
+    </div>
+  </div>
+</section>
