@@ -620,7 +620,9 @@ html.lang-fading .lang-toggle button {
   z-index: 90;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  padding: 4px;
+  box-sizing: border-box;
+  height: 2.45rem; /* same height as the music button opposite */
+  padding: 3px;
   border: 1px solid var(--gold-line);
   border-radius: 999px;
   background: rgba(250, 246, 238, 0.94);
@@ -636,10 +638,10 @@ html.lang-fading .lang-toggle button {
 }
 .lang-pill {
   position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 4px;
-  width: calc(50% - 4px);
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
   border-radius: 999px;
   background: var(--green);
   transition: transform 0.45s var(--ease-spring);
@@ -649,21 +651,26 @@ html[data-lang='bn'] .lang-pill {
 }
 .lang-toggle button {
   position: relative;
-  min-width: 3.6rem;
-  padding: 0.42rem 0.8rem;
+  display: grid;
+  place-items: center;
+  min-width: 2.9rem;
+  height: 100%;
+  padding: 0 0.6rem;
   border: 0;
   background: none;
   cursor: pointer;
   font-family: var(--f-sans);
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
+  font-size: 0.66rem;
+  line-height: 1;
+  letter-spacing: 0.12em;
   color: var(--ink-soft);
   transition:
     color 0.35s ease,
     opacity 0.25s;
 }
 .lang-toggle button[lang='bn'] {
-  font-size: 0.86rem;
+  font-size: 0.78rem;
+  letter-spacing: 0;
 }
 .lang-toggle button[aria-pressed='true'] {
   color: #fdfaf2;

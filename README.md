@@ -69,14 +69,15 @@ Then redeploy.
 
 ## Background music
 
-`public/music/background.mp3` is an original, quiet piano-and-pad piece (~100 s, loops), composed and
-synthesised by `tools/compose-music.mjs`, so there are no copyright issues.
+`public/music/lofi.mp3` is an original, modern lo-fi / neo-soul piece in F major (~2 min, loops). Its quiet intro is
+level-matched to the rest, so it plays at a comfortable volume from the start. It is composed and
+synthesised from scratch by `tools/compose-music.mjs`, so there are no copyright issues.
 Browsers block sound until the visitor taps something, so the music starts when the envelope is opened.
 The round button at the top-left plays or pauses it, and a visitor's choice is remembered.
 
 - **Re-generate / tweak:** edit the chords, melodies or tempo in the script, then run `node tools/compose-music.mjs`.
-- **Use a different song:** replace `public/music/background.mp3` with any MP3 (keep it under ~2 MB, and make sure
-  you're allowed to use it). Change the playback volume with `MUSIC_VOLUME` in `src/scripts/main.ts` (0–1, currently 0.7).
+- **Use a different song:** replace `public/music/lofi.mp3` with any MP3 (keep it under ~2 MB, and make sure
+  you're allowed to use it). Change the playback volume with `MUSIC_VOLUME` in `src/scripts/main.ts` (0–1, currently 0.9).
 
 ## Photos
 

@@ -3,9 +3,9 @@
  * lo-fi / neo-soul piece in F major (~84 BPM) — warm Rhodes chords, soft sub
  * bass, brushed drums with a gentle sidechain "breath", and a bell melody.
  *
- * It starts almost silent (pad + keys only) and builds over ~25 s, so the first
- * seconds on the site are never loud. Synthesised from scratch, so there are
- * no licensing concerns.
+ * The sparse intro (pad + keys only) is level-matched to the full groove, so the
+ * music is at a comfortable volume from the first second. Synthesised from
+ * scratch, so there are no licensing concerns.
  *
  *   node tools/compose-music.mjs            → public/music/lofi.mp3
  *
@@ -341,15 +341,34 @@ const rmsOf = (from, to) => {
   for (let i = a0; i < a1; i++) s += L[i] * L[i] + R[i] * R[i];
   return Math.sqrt(s / (2 * (a1 - a0)));
 };
-const gain = 10 ** (-20 / 20) / rmsOf(16 * BAR, 32 * BAR);
+const GROOVE_RMS = rmsOf(16 * BAR, 32 * BAR);
+const gain = 10 ** (-16 / 20) / GROOVE_RMS;
 
-// loop fades: a slow 6 s swell in (on top of the quiet intro) and a 4 s fade out
-const FADE_IN = 6 * SR;
+// level the opening: the sparse intro (pad + keys only) is much quieter than the
+// groove, so lift each early bar up to ~2 dB under the groove level. The gain is
+// interpolated between bar centres so there are no audible steps.
+const LEVEL_BARS = 16;
+const barGain = [];
+for (let b = 0; b <= LEVEL_BARS; b++) {
+  const r = b < LEVEL_BARS ? rmsOf(b * BAR, (b + 1) * BAR) : GROOVE_RMS;
+  barGain.push(Math.min(8, Math.max(1, (GROOVE_RMS * 10 ** (-2 / 20)) / r)));
+}
+const levelAt = (i) => {
+  const x = i / SR / BAR - 0.5; // position in bar centres
+  if (x >= LEVEL_BARS) return 1;
+  if (x <= 0) return barGain[0];
+  const b = Math.floor(x);
+  const t = x - b;
+  return barGain[b] + (barGain[b + 1] - barGain[b]) * t;
+};
+
+// loop fades: a short 0.4 s fade in (just to avoid a click) and a 4 s fade out
+const FADE_IN = 0.4 * SR;
 const FADE_OUT = 4 * SR;
 const ease = (x) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, x)));
 let peak = 0;
 for (let i = 0; i < N; i++) {
-  const fade = ease(i / FADE_IN) * ease((N - i) / FADE_OUT);
+  const fade = ease(i / FADE_IN) * ease((N - i) / FADE_OUT) * levelAt(i);
   L[i] = Math.tanh(L[i] * gain * fade * 1.2) / 1.2;
   R[i] = Math.tanh(R[i] * gain * fade * 1.2) / 1.2;
   peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));

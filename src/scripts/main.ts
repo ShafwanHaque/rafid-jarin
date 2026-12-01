@@ -41,7 +41,7 @@ async function switchLang(lang: Lang) {
 }
 
 /* ---------------- background music ---------------- */
-const MUSIC_VOLUME = 0.6;
+const MUSIC_VOLUME = 0.9;
 let startMusic: () => void = () => {};
 
 function initMusic() {
@@ -94,7 +94,7 @@ function initMusic() {
     if (audio.paused) audio.volume = 0;
     audio
       .play()
-      .then(() => fadeTo(MUSIC_VOLUME, 5000))
+      .then(() => fadeTo(MUSIC_VOLUME, 1200))
       .catch(() => setState(false)); // blocked or failed: just show it as off
   };
 
@@ -276,7 +276,7 @@ function initActions() {
       title: 'Rafid & Jarin · Wedding Invitation',
       text:
         currentLang() === 'bn'
-          ? 'রাফিদ ও জারিনের শুভ বিবাহে আপনাকে সাদর আমন্ত্রণ।'
+          ? 'রাফিদ ও জেরিনের শুভ বিবাহে আপনাকে সাদর আমন্ত্রণ।'
           : 'You are cordially invited to the wedding of Rafid & Jarin.',
       url: url.toString(),
     };

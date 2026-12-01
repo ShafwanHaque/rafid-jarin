@@ -17,9 +17,9 @@ export const wedding = {
     mother: { en: 'Mrs. Shamim Ara Begum', bn: 'মিসেস শামীম আরা বেগম' },
   },
   bride: {
-    short: { en: 'Jarin', bn: 'জারিন' },
+    short: { en: 'Jarin', bn: 'জেরিন' },
     initial: { en: 'J', bn: 'জা' },
-    full: { en: 'Tahmina Akter Jarin', bn: 'তাহমিনা আক্তার জারিন' },
+    full: { en: 'Tahmina Akter Jarin', bn: 'তাহমিনা আক্তার জেরিন' },
     role: { en: 'The Bride', bn: 'কনে' },
     relation: { en: 'Only daughter of', bn: 'একমাত্র কন্যা' },
     father: { en: 'Mr. Md. Badiul Alam', bn: 'জনাব মো. বদিউল আলম' },
