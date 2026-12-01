@@ -23,7 +23,7 @@ const fonts =
 ---
 
 <!doctype html>
-<html lang="en" data-lang="en">
+<html lang="bn" data-lang="bn">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -62,7 +62,7 @@ const fonts =
         var q = new URLSearchParams(location.search).get('lang');
         var saved = null;
         try { saved = localStorage.getItem('rj-lang'); } catch (e) {}
-        var lang = q === 'bn' || q === 'en' ? q : saved === 'bn' ? 'bn' : 'en';
+        var lang = q === 'bn' || q === 'en' ? q : saved === 'en' ? 'en' : 'bn';
         d.dataset.lang = lang;
         d.lang = lang;
       })();

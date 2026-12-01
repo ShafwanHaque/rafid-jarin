@@ -1,156 +1,283 @@
 /**
- * Composes and renders the site's background music: an original, quiet
- * felt-piano + warm-pad piece in D major (~66 BPM), levelled to an even volume
- * with soft fades at the loop point. Synthesised from scratch,
- * so there are no licensing concerns.
+ * Composes and renders the site's background music: an original, modern
+ * lo-fi / neo-soul piece in F major (~84 BPM) — warm Rhodes chords, soft sub
+ * bass, brushed drums with a gentle sidechain "breath", and a bell melody.
  *
- *   node tools/compose-music.mjs            → public/music/background.mp3
+ * It starts almost silent (pad + keys only) and builds over ~25 s, so the first
+ * seconds on the site are never loud. Synthesised from scratch, so there are
+ * no licensing concerns.
  *
- * Tweak the tempo, chords or melodies below and re-run.
+ *   node tools/compose-music.mjs            → public/music/lofi.mp3
+ *
+ * Tweak the tempo, chords, melody or arrangement below and re-run.
  */
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { Mp3Encoder } from '@breezystack/lamejs';
 
 const SR = 44100;
-const BPM = 66;
+const BPM = 84;
 const BEAT = 60 / BPM;
 const BAR = BEAT * 4;
-const OUT = new URL('../public/music/background.mp3', import.meta.url);
+const OUT = new URL('../public/music/lofi.mp3', import.meta.url);
 
 /* ---------------- music ---------------- */
-const NOTE = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
+const NOTE = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
 const midi = (n) => {
-  const [, p, o] = n.match(/^([A-G]#?)(-?\d)$/);
+  const [, p, o] = n.match(/^([A-G][#b]?)(-?\d)$/);
   return 12 * (+o + 1) + NOTE[p];
 };
 const hz = (m) => 440 * 2 ** ((m - 69) / 12);
 
-// I – vi – IV – Vsus, two bars each
+// Bbmaj9 – Am7 – Gm9 – C9sus4, one bar each
 const CHORDS = [
-  { bass: ['D2', 'A2'], upper: ['F#3', 'A3', 'C#4', 'E4'], pad: ['D3', 'F#3', 'A3', 'E4'] }, // Dmaj9
-  { bass: ['B1', 'F#2'], upper: ['D3', 'F#3', 'A3', 'C#4'], pad: ['B2', 'D3', 'F#3', 'C#4'] }, // Bm9
-  { bass: ['G1', 'D2'], upper: ['B2', 'D3', 'F#3', 'A3'], pad: ['G2', 'B2', 'F#3', 'A3'] }, // Gmaj9
-  { bass: ['A1', 'E2'], upper: ['D3', 'E3', 'A3', 'B3'], pad: ['A2', 'D3', 'E3', 'B3'] }, // Asus4(add9)
+  { bass: 'Bb1', keys: ['F3', 'A3', 'C4', 'D4'], pad: ['Bb2', 'F3', 'A3', 'D4'] },
+  { bass: 'A1', keys: ['G3', 'A3', 'C4', 'E4'], pad: ['A2', 'E3', 'G3', 'C4'] },
+  { bass: 'G1', keys: ['F3', 'A3', 'Bb3', 'D4'], pad: ['G2', 'D3', 'F3', 'Bb3'] },
+  { bass: 'C2', keys: ['F3', 'G3', 'Bb3', 'D4'], pad: ['C3', 'F3', 'G3', 'Bb3'] },
 ];
 
-// [beat, note, beats] within an 8-bar (32-beat) pass
-const MELODY_A = [
-  [0, 'F#5', 1.5], [1.5, 'E5', 0.5], [2, 'F#5', 1], [3, 'A5', 1], [4, 'E5', 3.5],
-  [8, 'D5', 1.5], [9.5, 'C#5', 0.5], [10, 'D5', 1], [11, 'F#5', 1], [12, 'C#5', 3.5],
-  [16, 'B4', 1], [17, 'D5', 1], [18, 'F#5', 1.5], [19.5, 'E5', 0.5], [20, 'D5', 2], [22, 'A4', 2],
-  [24, 'B4', 1], [25, 'C#5', 1], [26, 'E5', 2], [28, 'D5', 3.5],
+// [beat, note, beats] over an 8-bar phrase
+const MELODY = [
+  [0.5, 'C5', 0.5], [1, 'D5', 0.5], [1.5, 'F5', 1.5], [3, 'D5', 1],
+  [4.5, 'C5', 0.5], [5, 'E5', 1], [6, 'G5', 1.5], [7.5, 'E5', 0.5],
+  [8.5, 'D5', 0.5], [9, 'F5', 1], [10, 'A5', 1], [11, 'G5', 1],
+  [12, 'F5', 1.5], [13.5, 'G5', 0.5], [14, 'D5', 2],
+  [16.5, 'C5', 0.5], [17, 'D5', 0.5], [17.5, 'F5', 1.5], [19, 'A5', 1],
+  [20.5, 'G5', 0.5], [21, 'E5', 1], [22, 'C5', 2],
+  [24.5, 'D5', 0.5], [25, 'F5', 1], [26, 'A5', 1], [27, 'G5', 1],
+  [28, 'F5', 3.5],
 ];
-const MELODY_B = [
-  [0, 'A5', 1], [1, 'F#5', 1], [2, 'E5', 1], [3, 'F#5', 1], [4, 'A5', 2], [6, 'B5', 1], [7, 'A5', 1],
-  [8, 'F#5', 2], [10, 'E5', 1], [11, 'D5', 1], [12, 'E5', 3.5],
-  [16, 'D5', 1], [17, 'E5', 1], [18, 'F#5', 2], [20, 'A5', 1.5], [21.5, 'G5', 0.5], [22, 'F#5', 2],
-  [24, 'E5', 2], [26, 'D5', 1], [27, 'C#5', 1], [28, 'D5', 3.5],
+
+// arrangement, 8 bars per section
+const SECTIONS = [
+  { keys: 0.75, pad: 1, bass: 0, kick: 0, rim: 0, shaker: 0, mel: 0, sparkle: 0 }, // intro: hush
+  { keys: 0.9, pad: 1, bass: 1, kick: 1, rim: 0, shaker: 0.8, mel: 0, sparkle: 0 }, // groove enters
+  { keys: 1, pad: 0.8, bass: 1, kick: 1, rim: 1, shaker: 1, mel: 1, sparkle: 0 }, // melody
+  { keys: 1, pad: 0.8, bass: 1, kick: 1, rim: 1, shaker: 1, mel: 1.1, sparkle: 1 }, // full, with sparkle
+  { keys: 0.9, pad: 1, bass: 1, kick: 0.6, rim: 0, shaker: 0.6, mel: 0, sparkle: 1 }, // breakdown
 ];
-// arpeggio over the 4 upper chord tones, 8 eighth-notes per bar
-const ARP = [
-  [0, 1, 2, 3, 2, 1, 3, 2],
-  [0, 2, 1, 3, 2, 3, 1, 2],
-];
+const OUTRO_BARS = 4;
 
 /* ---------------- deterministic "humanising" ---------------- */
 let seed = 20261224;
 const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
 const jitter = (amt) => (rand() - 0.5) * 2 * amt;
 
-/* ---------------- synthesis ---------------- */
-const PASSES = 3;
-const TOTAL = PASSES * 8 * BAR + BAR * 2 + 6; // passes + final chord + ring-out
+/* ---------------- buses ---------------- */
+const MUSIC_BARS = SECTIONS.length * 8 + OUTRO_BARS;
+const TOTAL = MUSIC_BARS * BAR + 5; // + ring-out
 const N = Math.ceil(TOTAL * SR);
-const L = new Float32Array(N);
-const R = new Float32Array(N);
+const bus = () => ({ L: new Float32Array(N), R: new Float32Array(N) });
+const keysBus = bus(); // ducked + autopanned
+const padBus = bus(); // ducked
+const bassBus = bus(); // lightly ducked
+const leadBus = bus();
+const drumBus = bus();
+const kicks = []; // times, for the sidechain
 
-function piano(t0, m, dur, vel, pan = 0) {
-  const f0 = hz(m);
-  const start = Math.max(0, Math.round((t0 + jitter(0.012)) * SR));
-  const tau = 2.6 * Math.min(2.2, (220 / f0) ** 0.45); // low notes ring longer
-  const len = Math.min(N - start, Math.ceil((dur + 1.2 + tau * 1.5) * SR));
-  const soft = 1.25 - vel * 0.55; // felt hammer: softer = darker
-  const gl = Math.cos(((pan + 1) * Math.PI) / 4);
-  const gr = Math.sin(((pan + 1) * Math.PI) / 4);
-  for (let n = 1; n <= 10; n++) {
-    const fn = n * f0 * Math.sqrt(1 + 0.00035 * n * n);
-    if (fn > 9000) break;
-    const amp = (vel / n ** 1.4) * Math.exp(-(n - 1) * soft);
-    const tn = tau / (1 + 0.55 * (n - 1));
-    const phase = rand() * Math.PI * 2;
-    const w = (2 * Math.PI * fn) / SR;
-    for (let i = 0; i < len; i++) {
-      const t = i / SR;
-      const atk = t < 0.008 ? t / 0.008 : 1;
-      let env = atk * (0.55 * Math.exp(-t / (tn * 0.22)) + 0.45 * Math.exp(-t / tn));
-      if (t > dur) env *= Math.exp(-(t - dur) / 0.35); // damper
-      const s = amp * env * Math.sin(w * i + phase);
-      L[start + i] += s * gl;
-      R[start + i] += s * gr;
-    }
+const panGains = (pan) => [Math.cos(((pan + 1) * Math.PI) / 4), Math.sin(((pan + 1) * Math.PI) / 4)];
+const add = (b, i, s, gl, gr) => {
+  b.L[i] += s * gl;
+  b.R[i] += s * gr;
+};
+
+/* Rhodes-style electric piano: 2-operator FM with a decaying index and a short tine "ping". */
+function rhodes(t0, m, dur, vel, pan = 0) {
+  const f = hz(m);
+  const start = Math.max(0, Math.round((t0 + jitter(0.008)) * SR));
+  const tau = 1.8 * Math.min(1.8, (260 / f) ** 0.5);
+  const len = Math.min(N - start, Math.ceil((dur + 0.6) * SR));
+  const [gl, gr] = panGains(pan);
+  const w = (2 * Math.PI * f) / SR;
+  const wt = (2 * Math.PI * f * 7.1) / SR;
+  for (let i = 0; i < len; i++) {
+    const t = i / SR;
+    const atk = t < 0.004 ? t / 0.004 : 1;
+    let env = atk * Math.exp(-t / tau);
+    if (t > dur) env *= Math.exp(-(t - dur) / 0.12);
+    const index = (0.4 + 1.6 * vel) * Math.exp(-t / 0.35);
+    const mod = index * Math.sin(w * i);
+    const tine = 0.06 * vel * Math.exp(-t / 0.04) * Math.sin(wt * i);
+    add(keysBus, start + i, vel * env * (Math.sin(w * i + mod) + tine), gl, gr);
   }
 }
 
+/* soft, slow-breathing pad: detuned sines with a touch of harmonics */
 function pad(t0, m, dur, vel) {
   const f0 = hz(m);
-  const start = Math.round(t0 * SR);
-  const atk = 2.2;
-  const rel = 2.8;
+  const start = Math.max(0, Math.round(t0 * SR));
+  const atk = 1.6, rel = 2.2;
   const len = Math.min(N - start, Math.ceil((dur + rel) * SR));
-  for (const [det, side] of [[-4, -0.6], [4, 0.6]]) {
-    const f = f0 * 2 ** (det / 1200);
-    const w = (2 * Math.PI * f) / SR;
+  for (const [det, side] of [[-6, -0.7], [6, 0.7]]) {
+    const w = (2 * Math.PI * f0 * 2 ** (det / 1200)) / SR;
     const ph = rand() * Math.PI * 2;
-    const gl = Math.cos(((side + 1) * Math.PI) / 4);
-    const gr = Math.sin(((side + 1) * Math.PI) / 4);
+    const [gl, gr] = panGains(side);
     for (let i = 0; i < len; i++) {
       const t = i / SR;
       let env = t < atk ? 0.5 - 0.5 * Math.cos((Math.PI * t) / atk) : 1;
       if (t > dur) env *= Math.max(0, 0.5 + 0.5 * Math.cos((Math.PI * (t - dur)) / rel));
       const x = w * i + ph;
-      const s = vel * env * (Math.sin(x) + 0.18 * Math.sin(2 * x) + 0.06 * Math.sin(3 * x));
-      L[start + i] += s * gl;
-      R[start + i] += s * gr;
+      add(padBus, start + i, vel * env * (Math.sin(x) + 0.12 * Math.sin(2 * x) + 0.05 * Math.sin(3 * x)), gl, gr);
     }
   }
 }
 
-for (let pass = 0; pass < PASSES; pass++) {
-  const p0 = pass * 8 * BAR;
-  CHORDS.forEach((c, ci) => {
-    const c0 = p0 + ci * 2 * BAR;
-    if (pass > 0 || ci > 0) c.pad.forEach((n) => pad(c0 - 0.4, midi(n), 2 * BAR, 0.016));
-    for (let bar = 0; bar < 2; bar++) {
-      const b0 = c0 + bar * BAR;
-      piano(b0, midi(c.bass[0]), BEAT * 2.5, 0.42, -0.25);
-      piano(b0 + BEAT * 2, midi(c.bass[1]), BEAT * 2, 0.3, -0.2);
-      ARP[bar].forEach((idx, k) => {
-        const accent = k % 4 === 0 ? 0.08 : 0;
-        const vel = 0.2 + accent + jitter(0.03) + (pass === 0 ? 0 : -0.03);
-        const m = midi(c.upper[idx]);
-        piano(b0 + (k * BEAT) / 2, m, BEAT * 0.9, vel, ((m - 57) / 24) * 0.6);
-      });
-    }
-  });
-  const mel = pass === 1 ? MELODY_A : pass === 2 ? MELODY_B : null;
-  mel?.forEach(([b, n, d]) => piano(p0 + b * BEAT, midi(n), d * BEAT, 0.5 + jitter(0.05), 0.15));
+/* round sub bass with a little 2nd/3rd harmonic so it is heard on phone speakers */
+function bass(t0, m, dur, vel) {
+  const f = hz(m);
+  const start = Math.max(0, Math.round(t0 * SR));
+  const len = Math.min(N - start, Math.ceil((dur + 0.15) * SR));
+  const w = (2 * Math.PI * f) / SR;
+  for (let i = 0; i < len; i++) {
+    const t = i / SR;
+    let env = (t < 0.012 ? t / 0.012 : 1) * (0.7 + 0.3 * Math.exp(-t / 0.3));
+    if (t > dur) env *= Math.exp(-(t - dur) / 0.05);
+    const x = w * i;
+    add(bassBus, start + i, vel * env * (Math.sin(x) + 0.35 * Math.sin(2 * x) + 0.12 * Math.sin(3 * x)), 0.707, 0.707);
+  }
 }
 
-// ending: rolled Dmaj9 with the melody landing on F#
-const end = PASSES * 8 * BAR;
-CHORDS[0].pad.forEach((n) => pad(end - 0.4, midi(n), BAR * 1.6, 0.016));
-piano(end, midi('D2'), BAR * 2, 0.45, -0.25);
-piano(end, midi('D3'), BAR * 2, 0.3, -0.2);
-['F#3', 'A3', 'C#4', 'E4', 'A4'].forEach((n, i) => piano(end + 0.11 * i, midi(n), BAR * 2, 0.24, 0.1 * i - 0.1));
-piano(end + 0.7, midi('F#5'), BAR * 2, 0.42, 0.15);
+/* glassy bell / music-box lead */
+function bell(bus_, t0, m, dur, vel, pan = 0.1) {
+  const f = hz(m);
+  const start = Math.max(0, Math.round((t0 + jitter(0.006)) * SR));
+  const len = Math.min(N - start, Math.ceil((dur + 1.6) * SR));
+  const [gl, gr] = panGains(pan);
+  const parts = [[1, 1, 1.4], [2, 0.28, 0.6], [3.01, 0.08, 0.25], [4.2, 0.05, 0.12]];
+  for (const [ratio, amp, tau] of parts) {
+    const w = (2 * Math.PI * f * ratio) / SR;
+    for (let i = 0; i < len; i++) {
+      const t = i / SR;
+      let env = (t < 0.003 ? t / 0.003 : 1) * Math.exp(-t / tau);
+      if (t > dur) env *= Math.exp(-(t - dur) / 0.4);
+      add(bus_, start + i, vel * amp * env * Math.sin(w * i), gl, gr);
+    }
+  }
+}
+
+/* drums: soft kick, brushed rim, swung shaker */
+function kick(t0, vel) {
+  kicks.push(t0);
+  const start = Math.round(t0 * SR);
+  const len = Math.min(N - start, Math.ceil(0.45 * SR));
+  let ph = 0;
+  for (let i = 0; i < len; i++) {
+    const t = i / SR;
+    const f = 46 + 70 * Math.exp(-t / 0.035);
+    ph += (2 * Math.PI * f) / SR;
+    const env = (t < 0.002 ? t / 0.002 : 1) * Math.exp(-t / 0.16);
+    add(drumBus, start + i, vel * env * Math.sin(ph), 0.707, 0.707);
+  }
+}
+function rim(t0, vel) {
+  const start = Math.round((t0 + jitter(0.006)) * SR);
+  const len = Math.min(N - start, Math.ceil(0.35 * SR));
+  let lp1 = 0, lp2 = 0;
+  const [gl, gr] = panGains(0.12);
+  const w = (2 * Math.PI * 190) / SR;
+  for (let i = 0; i < len; i++) {
+    const t = i / SR;
+    const n = rand() * 2 - 1;
+    lp1 += 0.35 * (n - lp1); // band-limit the noise to a brushy hiss
+    lp2 += 0.08 * (lp1 - lp2);
+    const noise = (lp1 - lp2) * Math.exp(-t / 0.09);
+    const body = 0.5 * Math.sin(w * i) * Math.exp(-t / 0.03);
+    add(drumBus, start + i, vel * (noise * 1.6 + body), gl, gr);
+  }
+}
+function shaker(t0, vel, pan) {
+  const start = Math.round((t0 + jitter(0.005)) * SR);
+  const len = Math.min(N - start, Math.ceil(0.12 * SR));
+  let lp = 0;
+  const [gl, gr] = panGains(pan);
+  for (let i = 0; i < len; i++) {
+    const t = i / SR;
+    const n = rand() * 2 - 1;
+    lp += 0.5 * (n - lp);
+    const env = (t < 0.012 ? t / 0.012 : 1) * Math.exp(-t / 0.035);
+    add(drumBus, start + i, vel * env * (n - lp), gl, gr);
+  }
+}
+
+/* ---------------- arrangement ---------------- */
+const swing = (eighth) => (eighth % 2 ? 0.58 : 0) * BEAT + Math.floor(eighth / 2) * BEAT; // swung 8ths
+const KEYS_HITS = [[0, 1.4, 0.5], [1.5, 0.45, 0.32], [2.5, 1.4, 0.42]]; // beat, length, velocity
+
+SECTIONS.forEach((s, si) => {
+  for (let bar = 0; bar < 8; bar++) {
+    const b0 = (si * 8 + bar) * BAR;
+    const c = CHORDS[bar % 4];
+    const rise = si === 0 ? 0.55 + 0.45 * (bar / 7) : 1; // intro gently swells
+
+    s.pad && c.pad.forEach((n) => pad(b0 - 0.3, midi(n), BAR, 0.012 * s.pad));
+    KEYS_HITS.forEach(([beat, d, v]) =>
+      c.keys.forEach((n, k) => rhodes(b0 + beat * BEAT + k * 0.012, midi(n), d * BEAT, v * s.keys * rise * (0.9 + jitter(0.08)), -0.3 + k * 0.2)),
+    );
+    if (s.bass) {
+      bass(b0, midi(c.bass), BEAT * 1.4, 0.32);
+      bass(b0 + BEAT * 2.5, midi(c.bass), BEAT * 0.9, 0.26);
+      if (bar % 2) bass(b0 + BEAT * 3.5, midi(c.bass) + 12, BEAT * 0.4, 0.18);
+    }
+    if (s.kick) {
+      kick(b0, 0.55 * s.kick);
+      kick(b0 + BEAT * 2.5, 0.42 * s.kick);
+      if (si === 3 && bar % 4 === 3) kick(b0 + BEAT * 3.5, 0.3);
+    }
+    if (s.rim) [1, 3].forEach((beat) => rim(b0 + beat * BEAT, 0.16 * s.rim));
+    if (s.shaker) for (let e = 0; e < 8; e++) shaker(b0 + swing(e), (e % 2 ? 0.05 : 0.08) * s.shaker, e % 2 ? 0.35 : -0.25);
+    if (s.sparkle) {
+      // a soft, high, swung arpeggio of chord tones an octave up
+      [0, 2, 1, 3, 2, 3].forEach((k, j) => bell(leadBus, b0 + swing(j + 2), midi(c.keys[k]) + 24, BEAT * 0.4, 0.035, 0.4 - j * 0.12));
+    }
+  }
+  if (s.mel) MELODY.forEach(([b, n, d]) => bell(leadBus, si * 8 * BAR + b * BEAT, midi(n), d * BEAT, 0.16 * s.mel * (0.9 + jitter(0.08))));
+});
+
+// outro: two slow passes of Bbmaj9 → C9sus4, then a final Fmaj9 that rings out
+{
+  const o0 = SECTIONS.length * 8 * BAR;
+  [CHORDS[0], CHORDS[3]].forEach((c, k) => {
+    const t = o0 + k * BAR * 1.5;
+    c.pad.forEach((n) => pad(t - 0.3, midi(n), BAR * 1.5, 0.012));
+    c.keys.forEach((n, j) => rhodes(t + j * 0.03, midi(n), BAR * 1.3, 0.4, -0.3 + j * 0.2));
+    bass(t, midi(c.bass), BAR * 1.2, 0.26);
+  });
+  const fin = o0 + BAR * 3;
+  ['F2', 'C3', 'A3', 'E4', 'G4'].forEach((n) => pad(fin - 0.3, midi(n), BAR * 1.5, 0.012));
+  ['A3', 'C4', 'E4', 'G4'].forEach((n, j) => rhodes(fin + j * 0.05, midi(n), BAR * 1.5, 0.38, -0.3 + j * 0.2));
+  bass(fin, midi('F1'), BAR * 1.2, 0.26);
+  bell(leadBus, fin + 0.35, midi('A5'), BAR, 0.12);
+}
+
+/* ---------------- sidechain + autopan ---------------- */
+// the keys, pad and bass dip softly under each kick — the modern "breathing" pulse
+const duck = new Float32Array(N).fill(1);
+for (const tk of kicks) {
+  const s = Math.round(tk * SR);
+  const len = Math.min(N - s, Math.round(0.45 * SR));
+  for (let i = 0; i < len; i++) {
+    const t = i / SR;
+    const d = 1 - 0.28 * (t < 0.01 ? t / 0.01 : Math.exp(-(t - 0.01) / 0.16));
+    duck[s + i] = Math.min(duck[s + i], d);
+  }
+}
+for (let i = 0; i < N; i++) {
+  const t = i / SR;
+  const p = 0.18 * Math.sin(2 * Math.PI * (BPM / 60 / 2) * t); // gentle Rhodes autopan, one cycle per 2 beats
+  keysBus.L[i] *= duck[i] * (1 - p);
+  keysBus.R[i] *= duck[i] * (1 + p);
+  padBus.L[i] *= duck[i];
+  padBus.R[i] *= duck[i];
+  const db = 1 - (1 - duck[i]) * 0.5;
+  bassBus.L[i] *= db;
+  bassBus.R[i] *= db;
+}
 
 /* ---------------- reverb (Freeverb) ---------------- */
 function freeverb(input, spread) {
-  const combs = [1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617].map((d) => ({
-    buf: new Float32Array(d + spread), i: 0, store: 0,
-  }));
+  const combs = [1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617].map((d) => ({ buf: new Float32Array(d + spread), i: 0, store: 0 }));
   const aps = [556, 441, 341, 225].map((d) => ({ buf: new Float32Array(d + spread), i: 0 }));
-  const fb = 0.86, damp = 0.3, pre = Math.round(0.025 * SR);
+  const fb = 0.84, damp = 0.35, pre = Math.round(0.02 * SR);
   const out = new Float32Array(input.length);
   for (let n = 0; n < input.length; n++) {
     const x = (n >= pre ? input[n - pre] : 0) * 0.015;
@@ -172,101 +299,72 @@ function freeverb(input, spread) {
   }
   return out;
 }
-const wetL = freeverb(L, 0);
-const wetR = freeverb(R, 23);
 
-/* ---------------- mix & master ---------------- */
-const WET = 0.75;
-let lpL = 0, lpR = 0;
-const a = 1 - Math.exp((-2 * Math.PI * 7500) / SR); // gentle top-end roll-off
-for (let i = 0; i < N; i++) {
-  lpL += a * (L[i] + wetL[i] * WET - lpL);
-  lpR += a * (R[i] + wetR[i] * WET - lpR);
-  L[i] = lpL;
-  R[i] = lpR;
-}
-/* level meter: loudness of each 3-second stretch of the piece, ignoring the ring-out at the end */
-const BLOCK = Math.round(0.1 * SR);
-const NB = Math.ceil(N / BLOCK);
-const blockPower = () => {
-  const p = new Float64Array(NB);
-  for (let i = 0; i < N; i++) p[(i / BLOCK) | 0] += (L[i] * L[i] + R[i] * R[i]) / (2 * BLOCK);
-  return p;
-};
-const spread = (label) => {
-  const p = blockPower();
-  const music = Math.floor((TOTAL - 8) / 0.1); // exclude the final ring-out
-  const db = [];
-  for (let b = 0; b + 30 <= music; b += 10) {
-    let s = 0;
-    for (let k = 0; k < 30; k++) s += p[b + k];
-    db.push(10 * Math.log10(s / 30 + 1e-12));
-  }
-  db.sort((x, y) => x - y);
-  const q = (f) => db[Math.floor(f * (db.length - 1))];
-  console.log(`${label}: quiet-to-loud spread ${(q(0.95) - q(0.05)).toFixed(1)} dB`);
-};
-spread('before levelling');
-
-/* 1. steady level — a slow, gentle leveller evens out quiet and busy passages.
-      The envelope is smoothed forwards and backwards (no lag), so the gain glides
-      rather than pumping. At most ±5 dB of correction. */
-{
-  const p = blockPower();
-  const smooth = Float64Array.from(p);
-  const k = 1 - Math.exp(-0.1 / 1.6); // ~1.6 s time constant
-  // simple one-pole forward then backward pass
-  for (let b = 1; b < NB; b++) smooth[b] = smooth[b - 1] + k * (p[b] - smooth[b - 1]);
-  for (let b = NB - 2; b >= 0; b--) smooth[b] = smooth[b + 1] + k * (smooth[b] - smooth[b + 1]);
-  const musicEnd = Math.floor((TOTAL - 8) / 0.1);
-  let mean = 0;
-  for (let b = 0; b < musicEnd; b++) mean += smooth[b] / musicEnd;
-  const g = new Float64Array(NB);
-  const lim = 10 ** (5 / 20);
-  for (let b = 0; b < NB; b++) {
-    const want = Math.sqrt(mean / Math.max(smooth[b], 1e-12)) ** 0.75; // 75% of the way to even
-    g[b] = b < musicEnd ? Math.min(lim, Math.max(1 / lim, want)) : g[musicEnd - 1]; // hold through the ring-out
-  }
+/* ---------------- mix ---------------- */
+const MIX = [
+  [keysBus, 1, 0.45],
+  [padBus, 1, 0.6],
+  [bassBus, 1, 0],
+  [leadBus, 1, 0.9],
+  [drumBus, 1, 0.12],
+]; // bus, dry, reverb send
+const sendL = new Float32Array(N), sendR = new Float32Array(N);
+const L = new Float32Array(N), R = new Float32Array(N);
+for (const [b, dry, send] of MIX)
   for (let i = 0; i < N; i++) {
-    const x = i / BLOCK - 0.5;
-    const b = Math.max(0, Math.min(NB - 2, Math.floor(x)));
-    const t = Math.max(0, Math.min(1, x - b));
-    const gi = g[b] + (g[b + 1] - g[b]) * t;
-    L[i] *= gi;
-    R[i] *= gi;
+    L[i] += b.L[i] * dry;
+    R[i] += b.R[i] * dry;
+    sendL[i] += b.L[i] * send;
+    sendR[i] += b.R[i] * send;
   }
+const wetL = freeverb(sendL, 0);
+const wetR = freeverb(sendR, 23);
+
+/* ---------------- master ---------------- */
+// warm top end (lo-fi), and a little high-pass so nothing rumbles
+let lpL = 0, lpR = 0, hpL = 0, hpR = 0;
+const a = 1 - Math.exp((-2 * Math.PI * 8000) / SR);
+const h = 1 - Math.exp((-2 * Math.PI * 30) / SR);
+for (let i = 0; i < N; i++) {
+  lpL += a * (L[i] + wetL[i] - lpL);
+  lpR += a * (R[i] + wetR[i] - lpR);
+  hpL += h * (lpL - hpL);
+  hpR += h * (lpR - hpR);
+  L[i] = lpL - hpL;
+  R[i] = lpR - hpR;
 }
-spread('after levelling ');
 
-/* 2. loudness: ≈ -17 dBFS RMS (was -20) — present but still background */
-let sum = 0;
-for (let i = 0; i < N; i++) sum += L[i] * L[i] + R[i] * R[i];
-const rms = Math.sqrt(sum / (2 * N));
-const gain = 10 ** (-17 / 20) / rms;
+// loudness: ≈ -20 dBFS RMS over the full-groove sections — a quiet background bed
+const rmsOf = (from, to) => {
+  let s = 0;
+  const a0 = Math.round(from * SR), a1 = Math.round(to * SR);
+  for (let i = a0; i < a1; i++) s += L[i] * L[i] + R[i] * R[i];
+  return Math.sqrt(s / (2 * (a1 - a0)));
+};
+const gain = 10 ** (-20 / 20) / rmsOf(16 * BAR, 32 * BAR);
 
-/* 3. loop fades — a soft swell in and a slow fade out, so each time the track
-      loops it breathes out and back in instead of cutting. Raised-cosine curves. */
-const FADE_IN = 2.5 * SR;
-const FADE_OUT = 5 * SR;
+// loop fades: a slow 6 s swell in (on top of the quiet intro) and a 4 s fade out
+const FADE_IN = 6 * SR;
+const FADE_OUT = 4 * SR;
 const ease = (x) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, x)));
 let peak = 0;
 for (let i = 0; i < N; i++) {
   const fade = ease(i / FADE_IN) * ease((N - i) / FADE_OUT);
-  L[i] = Math.tanh(L[i] * gain * fade * 1.1) / 1.1; // soft clip guards the odd peak
-  R[i] = Math.tanh(R[i] * gain * fade * 1.1) / 1.1;
+  L[i] = Math.tanh(L[i] * gain * fade * 1.2) / 1.2;
+  R[i] = Math.tanh(R[i] * gain * fade * 1.2) / 1.2;
   peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));
 }
+const db = (x) => (20 * Math.log10(x)).toFixed(1);
+console.log(`level: first 8 s ${db(rmsOf(0, 8))} dBFS · intro ${db(rmsOf(0, 8 * BAR))} · groove ${db(rmsOf(16 * BAR, 32 * BAR))}`);
 
 /* ---------------- encode ---------------- */
 const toI16 = (f) => Int16Array.from(f, (v) => Math.max(-32768, Math.min(32767, Math.round(v * 32767))));
 const li = toI16(L), ri = toI16(R);
-const enc = new Mp3Encoder(2, SR, 112);
+const enc = new Mp3Encoder(2, SR, 128);
 const chunks = [];
 for (let i = 0; i < N; i += 1152) chunks.push(enc.encodeBuffer(li.subarray(i, i + 1152), ri.subarray(i, i + 1152)));
 chunks.push(enc.flush());
 mkdirSync(new URL('.', OUT), { recursive: true });
 const mp3 = Buffer.concat(chunks.map((c) => Buffer.from(c.buffer, c.byteOffset, c.length)));
 writeFileSync(OUT, mp3);
-console.log(
-  `${(N / SR).toFixed(1)}s · peak ${(20 * Math.log10(peak)).toFixed(1)} dBFS · ${(mp3.length / 1024).toFixed(0)} KB → ${OUT.pathname}`,
-);
+console.log(`${(N / SR).toFixed(1)}s · peak ${db(peak)} dBFS · ${(mp3.length / 1024).toFixed(0)} KB → ${OUT.pathname}`);

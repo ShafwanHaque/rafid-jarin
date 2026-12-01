@@ -41,7 +41,7 @@ async function switchLang(lang: Lang) {
 }
 
 /* ---------------- background music ---------------- */
-const MUSIC_VOLUME = 0.7;
+const MUSIC_VOLUME = 0.6;
 let startMusic: () => void = () => {};
 
 function initMusic() {
@@ -94,7 +94,7 @@ function initMusic() {
     if (audio.paused) audio.volume = 0;
     audio
       .play()
-      .then(() => fadeTo(MUSIC_VOLUME, 3000))
+      .then(() => fadeTo(MUSIC_VOLUME, 5000))
       .catch(() => setState(false)); // blocked or failed: just show it as off
   };
 
