@@ -16,7 +16,8 @@ const ogVersion = createHash('sha1')
   .update(readFileSync(join(process.cwd(), 'public/og-image.jpg')))
   .digest('hex')
   .slice(0, 10);
-const ogImage = new URL(`/og-image.jpg?v=${ogVersion}`, Astro.site);
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const ogImage = new URL(`${base}og-image.jpg?v=${ogVersion}`, Astro.site);
 const ogAlt = 'Rafid & Jarin beneath a glowing street lamp — wedding invitation, 24 · 12 · 2026, Abdullah Convention Hall, Chattogram';
 const fonts =
   'https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500&family=Tiro+Bangla:ital@0;1&family=Galada&family=Amiri:wght@400;700&display=swap';
@@ -50,8 +51,8 @@ const fonts =
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={ogAlt} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href={fonts} />

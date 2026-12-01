@@ -3,7 +3,7 @@
 // Starts when the envelope is opened (browsers only allow sound after a tap).
 ---
 
-<audio id="bgm" src="/music/lofi.mp3" preload="none" loop></audio>
+<audio id="bgm" src={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}music/lofi.mp3`} preload="none" loop></audio>
 <button
   class="music-toggle"
   id="music-btn"
